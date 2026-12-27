@@ -98,6 +98,7 @@ svg{display:block;max-width:100%}
       <p id="warn" role="alert" hidden></p>
       <p id="ese" class="note" hidden></p>
       <div class="row"><button class="go" data-a="start">Inizia la partita</button><button data-a="prep">Prepara frasi e premi</button><button data-a="role">Cambia dispositivo</button><button data-a="zero">Ricomincia da capo</button></div>
+      <div><b>Dati della festa (frasi, prove, regalo, nomi e foto)</b><div class="row" style="margin-top:8px"><button data-a="exp">Esporta i dati</button><button data-a="pick">Importa i dati</button></div></div>
     </div>
   </div><div class="pic wh0"></div></div>
 </section>
@@ -183,6 +184,7 @@ fieldset{border:0;margin:0;padding:0}
 <section id="prep" hidden>
   <header><h1>Prepara la festa</h1><span id="sv" role="status"></span><button class="go" data-a="setup">Fatto</button></header>
   <p class="note">Qui si leggono le soluzioni: preparate sul dispositivo di chi conduce, senza mostrarlo agli altri. I testi già presenti sono esempi da sostituire con i vostri.</p>
+  <div class="row" style="margin:12px 0"><button data-a="exp">Esporta i dati</button><button data-a="pick">Importa i dati</button></div>
   <fieldset id="fs">
     <p id="pm" style="margin-top:12px"></p>
     <div class="row" id="idx" role="navigation" aria-label="Sezioni" style="margin-top:10px"></div>
@@ -254,9 +256,9 @@ fieldset{border:0;margin:0;padding:0}
       <label for="f-doppia" class="ms">Ultima frase<select id="f-doppia" data-p="doppia"><option value="1">Punti doppi</option><option value="0">Punti normali</option></select></label>
       <label for="f-vocali" class="ms">Vocali<select id="f-vocali" data-p="vocali"><option value="0">Gratis, dopo il giro</option><option value="1">Si comprano senza girare, 250 punti</option></select></label>
     </div>
-    <h2>Copia di sicurezza</h2>
-    <p>I testi sono salvati solo in questo browser. Scaricate una copia per non perderli, per usarli su un altro dispositivo o per tenere una festa diversa.</p>
-    <div class="row" style="margin-top:12px"><button data-a="exp">Scarica una copia</button><button data-a="pick">Carica una copia</button><button data-a="reset">Ricomincia dagli esempi</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <h2>Esporta e importa</h2>
+    <p>I testi sono salvati solo in questo browser. Esportate i dati in un file per non perderli, per usarli su un altro dispositivo o per tenere una festa diversa. Importando un file si sostituiscono tutti i dati presenti; una partita già iniziata non cambia.</p>
+    <div class="row" style="margin-top:12px"><button data-a="exp">Esporta i dati</button><button data-a="pick">Importa i dati</button><button data-a="reset">Ricomincia dagli esempi</button><input type="file" id="file" hidden></div>
   </fieldset>
 </section>
 
@@ -290,7 +292,8 @@ dialog.lam{background:#fff3dc;color:var(--dark)}dialog.lam h2{color:#b01438;font
 dialog.ko{background:#260309;animation:trema .12s 6 linear}dialog.ko h2{color:var(--lemon);font-size:clamp(48px,9vw,140px)}dialog.pas{background:#c79a68;color:var(--dark)}dialog.pas h2{color:var(--dark)}dialog.pas button{border-color:var(--dark)}
 .note{background:var(--lemon);color:var(--dark);padding:12px 16px;border-radius:12px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--dark);color:#fff;border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:14px;align-items:center;z-index:9}
-#toast button{border-color:#fff}
+#toast button{border-color:#fff}#toast [hidden]{display:none}
+@media(max-width:700px){#toast{width:calc(100% - 32px);justify-content:space-between}#setup{padding-bottom:110px}}
 .cf{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall 3.2s linear forwards}
 @keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
 </style>
@@ -2803,7 +2806,8 @@ const start=()=>{const u=C.mode==='uno',all=C.phrases.filter(phraseOK),q=u?all:a
  const me=S.sig;go('play');sendPics();setTimeout(()=>{if(S?.sig===me&&S.phase==='sigla')A.via1()},siglaSec(S.teams.length)*1000+(role==='tel'?400:0))};
 
 /* azioni */
-let gone=null,tt;const swap=(c,msg)=>{gone={all:C};C=c;save();lists();$('toast').firstElementChild.textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,9000)};
+let gone=null,tt;const avviso=(msg,ann)=>{$('toast').firstElementChild.textContent=msg;$('toast').lastElementChild.hidden=!ann;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,9000)};
+const swap=(c,msg)=>{gone={all:C};C=c;save();lists();if(view==='setup')render();avviso(msg,true)};
 const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');render()},setup(){go('setup')},prep(){go('prep')},spin,
  tv(){setRole('tv')},tel(){setRole('tel')},solo(){setRole('solo')},role(){setRole(null)},
  undo(){if(hist.length&&!spinning){S=hist.pop();S.fx=null;S.tkey='';render()}},
@@ -2853,11 +2857,11 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
  ask(){S.card={t:'chiudi'};render()},quit(){S=null;hist=[];sync();go('setup')},
  nt(e){C.nT=+e.dataset.n;save();render()},
  add(e){const l=e.dataset.l;C[l].push(l==='prizes'||l==='trials'||l==='styles'||l==='duels'?'':l==='fakes'?{id:newId(),text:'',pic:false}:l==='memories'?{id:newId(),q:'',a:'',pic:false}:l==='pens'?{text:'',who:'una'}:{clue:'',text:''});save();lists();$({phrases:'lp',prizes:'lr',pens:'ln',memories:'lm2',trials:'lt2',fakes:'lf',styles:'ls',duels:'ld'}[l]).lastElementChild.querySelector('input').focus()},
- del(e){const l=e.dataset.l,i=+e.dataset.i;gone={l,i,v:C[l][i]};C[l].splice(i,1);save();lists();$('toast').firstElementChild.textContent='Voce eliminata';$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)},
+ del(e){const l=e.dataset.l,i=+e.dataset.i;gone={l,i,v:C[l][i]};C[l].splice(i,1);save();lists();avviso('Voce eliminata',true)},
  free(){boss='';sess.set('ruota-boss','');conn?.close();conn=null;linkOK=false;showLink()},
- async exp(){const foto={};for(const m of allPics())if(m.pic){const d=await picGet(m.id);if(d)foto[m.id]=d}const u=URL.createObjectURL(new Blob([JSON.stringify({...C,foto})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='party-wheel.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+ async exp(){const foto={};for(const m of allPics())if(m.pic){const d=await picGet(m.id);if(d)foto[m.id]=d}const u=URL.createObjectURL(new Blob([JSON.stringify({...C,foto})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='party-wheel.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);avviso('Dati esportati nel file party-wheel.json')},
  pick(){$('file').click()},reset(){swap(copy(DEF),'Rimessi gli esempi')},
- restore(){if(gone?.all){C=gone.all;gone=null;save();lists()}else if(gone){C[gone.l].splice(gone.i,0,gone.v);gone=null;save();lists()}$('toast').hidden=true},
+ restore(){if(gone?.all){C=gone.all;gone=null;save();lists();if(view==='setup')render()}else if(gone){C[gone.l].splice(gone.i,0,gone.v);gone=null;save();lists()}$('toast').hidden=true},
  up(e){const i=+e.dataset.i,p=C.phrases;[p[i-1],p[i]]=[p[i],p[i-1]];save();lists()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b);const l=e.target.closest('[data-k]');if(l)call(l.dataset.k)});
 document.addEventListener('keydown',e=>{if(view!=='play'||role==='tv'||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}else if(/^[a-z]$/i.test(e.key))call(e.key.toUpperCase())});
@@ -3069,7 +3073,7 @@ $('pair').addEventListener('submit',e=>{e.preventDefault();const c=$('code').val
 /* salvataggio dei testi in questo browser */
 const save=()=>{$('sv').textContent=store.set('ruota-config',C)?'Salvato':'Non salvato: il browser blocca la memoria';tell()};
 $('prep').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;const k=p.split('.'),z=k.pop();k.reduce((o,x)=>o[x],C)[z]=e.target.value;save()});
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.phrases))throw 0;for(const[id,d]of Object.entries(o.foto||{}))if(okId(id)&&okPic(d))await picSet(id,d);swap(fixC(o),'Copia caricata')}catch{$('sv').textContent='Questo file non è una copia del gioco'}});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.phrases))throw 0;for(const[id,d]of Object.entries(o.foto||{}))if(okId(id)&&okPic(d))await picSet(id,d);swap(fixC(o),'Dati della festa importati')}catch{avviso('File non valido: serve un file esportato da Party Wheel. I dati non sono cambiati.')}});
 /* schermo sempre acceso durante la partita */
 let lock=null;const wake=async()=>{if(document.hidden||!(role==='tv'||view==='play')||lock&&!lock.released)return;try{lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('click',wake);
