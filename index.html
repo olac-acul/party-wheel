@@ -79,7 +79,7 @@ svg{display:block;max-width:100%}
     <li><h3>Girate</h3>A ogni turno la squadra manda una persona diversa alla ruota.</li>
     <li><h3>Chiamate una lettera</h3>Le consonanti danno i punti dello spicchio per ogni volta che compaiono. Le vocali si scoprono, ma valgono zero.</li>
     <li><h3>Risolvete</h3>Chi dice la frase giusta incassa i suoi punti (almeno 500) e i premi in palio. Se si sbaglia, tocca ai prossimi.</li>
-    <li><h3>Gran finale</h3>Chi si festeggia chiama cinque lettere e, con l'aiuto di tutti, scopre il regalo.</li>
+    <li><h3>Gran finale</h3>Chi si festeggia chiama cinque lettere e, con l'aiuto di tutti, scopre la frase finale. Poi si annuncia il regalo.</li>
   </ul><p style="margin-top:22px"><b>Con un solo protagonista:</b> gira sempre chi si festeggia. Ogni spicchio è una prova, un ricordo o una frase da indovinare: superate tutte le prove, arriva il gran finale.</p><p style="margin-top:26px">Nessun account. Frasi, premi e penitenze restano sul dispositivo di chi conduce. TV e telefono si trovano tramite il servizio gratuito PeerJS, poi si parlano tra loro.</p></div></div>
 </section>
 <section id="setup" hidden><div class="start">
@@ -94,6 +94,7 @@ svg{display:block;max-width:100%}
       <div class="mu"><label for="goal"><b>Quante prove da superare?</b></label><select id="goal"></select></div>
       <div class="ms"><label for="nq"><b>Quante frasi?</b></label><select id="nq"></select></div>
       <p id="warn" role="alert" hidden></p>
+      <p id="ese" class="note" hidden></p>
       <div class="row"><button class="go" data-a="start">Inizia la partita</button><button data-a="prep">Prepara frasi e premi</button><button data-a="role">Cambia dispositivo</button></div>
     </div>
   </div><div class="pic wh0"></div></div>
@@ -117,7 +118,7 @@ svg{display:block;max-width:100%}
 @keyframes pop{0%{transform:scaleY(0)}70%{transform:scaleY(1.12)}100%{transform:none}}
 #say{background:var(--night);box-shadow:inset 0 0 0 3px #f4b93a;border-radius:16px;padding:10px 18px;min-height:78px;display:grid;align-content:center}
 #say .big{color:var(--lemon);font-size:clamp(20px,2.1vw,36px)}
-#say p+p{font-size:clamp(16px,1.3vw,22px)}
+#say p+p{font-size:clamp(16px,1.65vw,32px);line-height:1.25}
 #abc{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px}
 #abc button{padding:0;font:400 clamp(18px,1.7vw,30px)/1 "Lilita One",sans-serif;min-height:clamp(44px,5.4vh,64px);background:#fff3dc;color:var(--dark);border-color:transparent;box-shadow:inset 0 -4px 0 #d9c39a}
 #abc .v{background:var(--lemon);box-shadow:inset 0 -4px 0 #d99a1c}
@@ -131,7 +132,7 @@ svg{display:block;max-width:100%}
 #teams .on{filter:none;box-shadow:inset 0 0 0 5px #ffe9a3,inset 0 -14px 0 #0003}
 #teams span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(15px,1.4vw,24px)}
 #teams .big{font-size:clamp(24px,2.9vw,50px);grid-row:span 2;background:var(--night);color:var(--lemon);border-radius:10px;padding:4px 14px;text-align:right}
-#teams small{font-size:clamp(13px,1vw,18px)}
+#teams small{font-size:clamp(14px,1.35vw,26px);line-height:1.1}#teams strong{font:400 clamp(19px,2.3vw,44px)/1 "Lilita One",sans-serif}.tv #teams small,.solo #teams small{min-height:clamp(22px,2.6vw,48px)}#count{font-size:clamp(16px,1.6vw,30px)}
 @media(max-width:899px),(max-aspect-ratio:1/1){
  #play{height:auto;min-height:100%}.stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none;padding:0 16px 10px}.left,.right{display:contents}
  #clue{order:1}#board{order:2;height:clamp(170px,30vh,300px)}#say{order:3}#wh{order:4;height:min(80vw,46vh)}#act{order:5}#abc{order:6}
@@ -144,7 +145,7 @@ svg{display:block;max-width:100%}
 .tel .bar{flex-wrap:nowrap}.tel #count{flex:1;font-weight:600}
 .tel .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;align-content:start;padding:0 16px 12px}.tel .left,.tel .right{display:contents}
 .tel #clue{order:1;font-size:21px}#sol{order:2;background:var(--lemon);color:var(--dark);border-radius:12px;padding:8px 14px}#sol b{font:400 23px/1.2 "Lilita One",sans-serif;letter-spacing:.03em;display:block;overflow-wrap:anywhere}#sol i{font-style:normal;opacity:.42}
-.tel #say{order:3}.tel #act{order:4}.tel #act button{flex:1 1 auto}.tel #abc{order:5;grid-template-columns:repeat(7,minmax(0,1fr))}.tel #teams{position:sticky;bottom:0}
+.tel #say{order:3}.tel #act{order:4}.tel #act button{flex:1 1 auto}.tel #abc{order:5;grid-template-columns:repeat(7,minmax(0,1fr))}.tel #teams{position:sticky;bottom:0}.tel #teams span{white-space:normal;font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 #off{order:0;background:var(--wine);color:#fff;border-radius:12px;padding:8px 14px}
 </style>
 <section id="play" hidden>
@@ -167,30 +168,45 @@ fieldset{border:0;margin:0;padding:0}
 .two label{font-weight:600}
 .li{display:grid;gap:8px;margin:8px 0;align-items:center}
 #lp .li{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto auto}
-#lr .li,#lt2 .li{grid-template-columns:minmax(0,1fr) auto}
-#lm2 .li{grid-template-columns:96px minmax(0,1fr) auto;align-items:start;border-bottom:2px solid var(--line);padding-bottom:12px}#lm2 .li>div{display:grid;gap:8px}
-#lm2 .ph{width:96px;height:96px;padding:0;overflow:hidden;font-size:14px;line-height:1.2;border-style:dashed}#lm2 .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#lr .li,#lt2 .li,#ls .li{grid-template-columns:minmax(0,1fr) auto}
+#prep h3{font-size:21px;margin:24px 0 4px}#lg .li{grid-template-columns:96px minmax(0,1fr)}#lg .li>div{display:grid;gap:8px;justify-items:start}
+:is(#lm2,#lf) .li{grid-template-columns:96px minmax(0,1fr) auto;align-items:start;border-bottom:2px solid var(--line);padding-bottom:12px}:is(#lm2,#lf) .li>div{display:grid;gap:8px}
+#prep .ph{width:96px;height:96px;padding:0;overflow:hidden;font-size:14px;line-height:1.2;border-style:dashed}#prep .ph img{width:100%;height:100%;object-fit:cover;display:block}
 #ln .li{grid-template-columns:minmax(0,1fr) 150px auto}
 .li button{padding:4px 12px}
 .wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .note{background:var(--lemon);color:var(--dark);padding:12px 16px;border-radius:12px;margin:8px 0}
-@media(max-width:640px){#lp .li{grid-template-columns:minmax(0,1fr) auto auto;border-bottom:2px solid var(--line);padding-bottom:10px}#lp .li input{grid-column:1/-1}#lp .li button{grid-row:3}#lp .li button:first-of-type{grid-column:2}#ln .li{grid-template-columns:minmax(0,1fr) auto}#ln .li input{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}  .wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#lf .li{grid-template-columns:96px minmax(0,1fr)}#lf .li>div:last-child{grid-column:2;display:flex;flex-wrap:wrap}#lf .ph{grid-row:span 2}#lp .li{grid-template-columns:minmax(0,1fr) auto auto;border-bottom:2px solid var(--line);padding-bottom:10px}#lp .li input{grid-column:1/-1}#lp .li button{grid-row:3}#lp .li button:first-of-type{grid-column:2}#ln .li{grid-template-columns:minmax(0,1fr) auto}#ln .li input{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}  .wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="prep" hidden>
   <header><h1>Prepara la festa</h1><span id="sv" role="status"></span><button class="go" data-a="setup">Fatto</button></header>
   <p class="note">Qui si leggono le soluzioni: preparate sul dispositivo di chi conduce, senza mostrarlo agli altri. I testi già presenti sono esempi da sostituire con i vostri.</p>
   <fieldset id="fs">
-    <h2>Occasione e gran finale</h2>
+    <h2>Occasione</h2>
     <div class="row seg" id="occ" role="group" aria-label="Tipo di festa" style="margin-top:10px"></div>
     <div class="two">
       <label for="f-title">Titolo del gioco<input id="f-title" data-p="title" maxlength="32" placeholder="Party Wheel"></label>
       <label for="f-name">Nome di chi si festeggia<input id="f-name" data-p="name" maxlength="24" placeholder="Per esempio Giulia"></label>
       <label for="f-who">Come chiamarlo se manca il nome<input id="f-who" data-p="who" maxlength="28"></label>
       <label for="f-wish">Augurio sullo schermo<input id="f-wish" data-p="wish" maxlength="40"></label>
-      <label for="f-gift">Regalo da svelare<input id="f-gift" data-p="gift" maxlength="120"></label>
-      <label for="f-fc">Indizio della frase finale<input id="f-fc" data-p="final.clue" maxlength="70"></label>
-      <label for="f-ft">Frase finale<input id="f-ft" data-p="final.text" maxlength="60"></label>
     </div>
+    <h2>Gran finale</h2>
+    <div class="row seg" id="fin" role="group" aria-label="Tipo di finale" style="margin-top:10px"></div>
+    <p id="fd" style="margin-top:10px"></p>
+    <div class="two">
+      <label for="f-gift">Regalo vero<input id="f-gift" data-p="gift" maxlength="120"></label>
+      <div id="lg"></div>
+      <label for="f-fc" class="fv">Indizio della frase finale<input id="f-fc" data-p="final.clue" maxlength="70"></label>
+      <label for="f-ft" class="fv">Frase finale<input id="f-ft" data-p="final.text" maxlength="60"></label>
+      <label for="f-gc" class="ff">Indizio della frase finale<input id="f-gc" data-p="finta.clue" maxlength="70"></label>
+      <label for="f-gt" class="ff">Frase finale<input id="f-gt" data-p="finta.text" maxlength="60"></label>
+    </div>
+    <div class="ff"><h3>Finte sorprese</h3>
+      <p>La TV le annuncia come se fossero il regalo. Quale annunciare, e quando svelare quello vero, lo scegliete al momento dal telefono. Con una foto fanno più ridere.</p>
+      <div id="lf"></div><button data-a="add" data-l="fakes">Aggiungi una finta sorpresa</button>
+      <h3>Come recitare la sorpresa</h3>
+      <p>Il gioco ne estrae uno a caso.</p>
+      <div id="ls"></div><button data-a="add" data-l="styles">Aggiungi uno stile</button></div>
     <h2>Frasi da indovinare</h2>
     <p>Si giocano in quest'ordine: mettete le più facili all'inizio. Massimo 60 caratteri.</p>
     <div id="lp"></div><button data-a="add" data-l="phrases">Aggiungi una frase</button>
@@ -232,6 +248,19 @@ dialog.win{background:var(--gold);color:var(--dark)}dialog.win button{border-col
 dialog input{text-align:center}.tv dialog .row{display:none}
 dialog.foto{width:min(1040px,calc(100vw - 32px));background:#1d3f8f;color:#fff}dialog.foto button{border-color:#fff}dialog.foto .go{border-color:#fff3dc}
 dialog.foto img{display:block;max-width:100%;max-height:52vh;margin:0 auto 16px;border:10px solid #fff;border-bottom-width:26px;border-radius:4px;background:#fff;rotate:-1.2deg}.tel dialog.foto img{max-height:30vh}
+dialog.reg img{display:block;max-width:100%;max-height:40vh;margin:0 auto 14px;border:8px solid #fff;border-bottom-width:22px;border-radius:4px;background:#fff;rotate:-1.2deg}.tel dialog.reg img{max-height:26vh}
+dialog.reg:has(img){width:min(1040px,calc(100vw - 32px))}dialog.reg:has(img) h2{font-size:clamp(26px,3.2vw,48px)}
+dialog.ann{background:var(--night)}dialog.ann h2{color:var(--lemon);font-size:clamp(40px,7vw,104px)}.pun i{font-style:normal;animation:lamp 1.2s steps(1) infinite}.pun i+i{animation-delay:.2s}.pun i+i+i{animation-delay:.4s}
+.sc{display:grid;gap:8px}.sc button{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 12px;line-height:1.25}.sc img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+dialog .pr{background:var(--lemon);color:var(--dark);border-radius:12px;padding:8px 14px}
+dialog.met{background:var(--night)}dialog.met h2{color:var(--lemon)}.mt{width:min(100%,86vh);margin:0 auto 14px}
+.ago{transform-origin:0 0}.m1 .ago{transform:rotate(-68deg)}.m2 .ago{transform:rotate(101deg)}.m0 .ago{animation:ago 1.7s ease-in-out infinite alternate}.m1 .ago{animation:agiu 1.3s cubic-bezier(.3,1.6,.5,1) both}.m2 .ago{animation:arotto 1.6s cubic-bezier(.5,0,.6,1) both}.m2{animation:trema .12s 12 linear}
+@keyframes ago{0%{transform:rotate(-66deg)}30%{transform:rotate(8deg)}50%{transform:rotate(-22deg)}80%{transform:rotate(52deg)}100%{transform:rotate(24deg)}}
+@keyframes agiu{from{transform:rotate(30deg)}to{transform:rotate(-68deg)}}@keyframes arotto{from{transform:rotate(-40deg)}to{transform:rotate(1181deg)}}@keyframes trema{25%{translate:-5px 3px}75%{translate:5px -3px}}
+dialog.att{background:#fff3dc;color:var(--dark);width:min(980px,calc(100vw - 32px))}dialog.att button{border-color:var(--dark)}dialog.att h2{color:#b01438;font-size:clamp(36px,6vw,86px)}dialog.att p:first-child{font-family:"Lilita One",sans-serif;font-size:clamp(20px,2.5vw,36px)}
+.tim{width:clamp(120px,13vw,180px);aspect-ratio:1;margin:6px auto 16px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 6px #a86f12,inset 0 0 0 10px #ffe9a3;display:grid;place-content:center;rotate:-9deg;animation:slam .5s .5s cubic-bezier(.2,1.5,.4,1) both}.tim b{font:400 clamp(20px,2.3vw,31px)/1 "Lilita One",sans-serif}
+dialog.ko{background:#260309;animation:trema .12s 6 linear}dialog.ko h2{color:var(--lemon);font-size:clamp(48px,9vw,140px)}dialog.pas{background:#c79a68;color:var(--dark)}dialog.pas h2{color:var(--dark)}dialog.pas button{border-color:var(--dark)}
+.note{background:var(--lemon);color:var(--dark);padding:12px 16px;border-radius:12px}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--dark);color:#fff;border-radius:14px;padding:8px 10px 8px 18px;display:flex;gap:14px;align-items:center;z-index:9}
 #toast button{border-color:#fff}
 .cf{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall 3.2s linear forwards}
@@ -2586,28 +2615,34 @@ const OCC={Compleanno:['Il festeggiato','Buon compleanno!'],Laurea:['Il neolaure
 const DEF={title:'Party Wheel',name:'',who:'Il festeggiato',wish:'Buon compleanno!',mode:'squadre',teams:COL.map(c=>c[2]),nT:3,nq:5,goal:5,
  wheel1:['prova','ricordo','frase','prova','premio','pubblico','prova','ricordo','frase','prova','jolly','pubblico'],
  memories:[['Che lavoro voleva fare da piccolo?','L\'astronauta'],['Dov\'è stata la sua prima vacanza senza genitori?','In campeggio al lago'],['Che cosa collezionava da bambino?','Le figurine']].map(([q,a],i)=>({id:'esempio'+i,q,a,pic:false})),
- trials:['Fai un discorso di ringraziamento come se avessi vinto un grande premio','Imita tre invitati: gli altri devono capire chi sono','A occhi chiusi, indovina chi ti ha toccato la spalla. Hai tre tentativi','Balla per 20 secondi una canzone scelta dal pubblico','Rispondi a cinque domande veloci senza dire né sì né no','Costruisci in un minuto la torre più alta con quello che trovi sul tavolo','Fai ridere la persona più seria della stanza entro 30 secondi','A occhi chiusi, riconosci tre oggetti al tatto','Racconta una cosa di te che qui non sa nessuno','Canta il ritornello della tua canzone preferita in versione lirica'],gift:'Un weekend fuori porta, da scegliere insieme',final:{clue:'Il tuo regalo è…',text:'Un weekend fuori porta'},max:'3',sec:'60',
+ trials:['Fai un discorso di ringraziamento come se avessi vinto un grande premio','Imita tre invitati: gli altri devono capire chi sono','A occhi chiusi, indovina chi ti ha toccato la spalla. Hai tre tentativi','Balla per 20 secondi una canzone scelta dal pubblico','Rispondi a cinque domande veloci senza dire né sì né no','Costruisci in un minuto la torre più alta con quello che trovi sul tavolo','Fai ridere la persona più seria della stanza entro 30 secondi','A occhi chiusi, riconosci tre oggetti al tatto','Racconta una cosa di te che qui non sa nessuno','Canta il ritornello della tua canzone preferita in versione lirica'],gift:'Un weekend fuori porta, da scegliere insieme',final:{clue:'Il tuo regalo è…',text:'Un weekend fuori porta'},gpic:{id:'regalo',pic:false},
+ fine:'finta',finta:{clue:'Il tuo regalo è…',text:'Fai finta di non saperlo'},
+ fakes:['Una capra di nome Loredana. È già in macchina','Mezzo tostapane. L\'altra metà arriva a Natale','Un corso di flauto dolce, con grande gioia dei vicini'].map((text,i)=>({id:'finto'+i,text,pic:false})),
+ styles:['Come in una telenovela, con svenimento','Come alla consegna del Nobel','Come un calciatore che simula un fallo','Tutto al rallentatore','Come un telecronista al gol decisivo','Senza muovere un muscolo della faccia','Come un neonato che assaggia il limone'],max:'3',sec:'60',
  phrases:[['Si fa prima di tagliare la torta','Spegnere le candeline'],['Lo dice chi è in ritardo','Sono quasi sotto casa'],['Proverbio','Chi dorme non piglia pesci'],['Si dice davanti ai regali','Non dovevate disturbarvi'],['Una bugia a tavola','Prendo solo un assaggio'],['Promessa mai mantenuta','Da lunedì vado in palestra'],['Alla fine di un vocale di sei minuti','Scusa se mi sono dilungato'],['Si sente sempre in spiaggia','Chi ha preso la crema solare']].map(([clue,text])=>({clue,text})),
  prizes:['La prima fetta di torta','Scegli tu la musica per tre canzoni','Niente piatti da lavare stasera','Il posto migliore sul divano','Una foto buffa con chi si festeggia','Un sacchetto di caramelle'],
  pens:[['Fai un brindisi in rima a chi si festeggia','una'],['Racconta in 30 secondi un ricordo con chi si festeggia','una'],['Parla come un telecronista fino al prossimo turno','una'],['Fai un complimento a un avversario, molto sul serio','una'],['Create una statua umana intitolata La festa','squadra'],['Canticchiate una canzone a bocca chiusa finché qualcuno la indovina','squadra'],['Inventate un balletto di 15 secondi','squadra'],['Foto di gruppo con la faccia più seria possibile','tutti'],['Fate la ola per tre volte','tutti']].map(([text,who])=>({text,who})),
  wheel:['200','pen','500','premio','100','passa','300','pen','400','jolly','ricordo','perdi']};
 const okId=i=>typeof i==='string'&&/^[a-z0-9]{4,24}$/i.test(i),newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const str=(v,m)=>String(v??'').slice(0,m);
+const fixFake=f=>({id:okId(f?.id)?f.id:newId(),text:str(f?.text,90),pic:!!f?.pic});
 const fixC=o=>{const d=copy(DEF);if(!o||typeof o!=='object')return d;for(const k of['title','name','gift','who','wish'])if(k in o)d[k]=str(o[k],120);if(/^La ruota della festa$/.test(d.title))d.title=DEF.title;
  if(o.mode==='uno')d.mode='uno';if(Array.isArray(o.teams))d.teams=d.teams.map((t,i)=>str(o.teams[i]??t,24));for(const[k,a,b]of[['nT',2,4],['nq',1,60],['goal',3,10]])if(+o[k]>=a&&+o[k]<=b)d[k]=Math.round(+o[k]);
  if(Array.isArray(o.trials))d.trials=o.trials.slice(0,60).map(p=>str(p,140));if(Array.isArray(o.wheel1)&&o.wheel1.length===12)d.wheel1=o.wheel1.map(k=>k in KIND1?String(k):'prova');
- if(Array.isArray(o.memories))d.memories=o.memories.slice(0,40).map(m=>({id:okId(m?.id)?m.id:newId(),q:str(m?.q,140),a:str(m?.a,90),pic:!!m?.pic}));if(o.final)d.final={clue:str(o.final.clue,70),text:str(o.final.text,60)};
+ if(Array.isArray(o.memories))d.memories=o.memories.slice(0,40).map(m=>({id:okId(m?.id)?m.id:newId(),q:str(m?.q,140),a:str(m?.a,90),pic:!!m?.pic}));for(const k of['final','finta'])if(o[k])d[k]={clue:str(o[k].clue,70),text:str(o[k].text,60)};
+ if(o.fine==='vera')d.fine='vera';if(Array.isArray(o.fakes))d.fakes=o.fakes.slice(0,30).map(fixFake);if(Array.isArray(o.styles))d.styles=o.styles.slice(0,60).map(p=>str(p,90));if(okId(o.gpic?.id))d.gpic={id:o.gpic.id,pic:!!o.gpic.pic};
  if(['0','1','2','3'].includes(String(o.max)))d.max=String(o.max);if(['30','60','90'].includes(String(o.sec)))d.sec=String(o.sec);
  if(Array.isArray(o.phrases))d.phrases=o.phrases.slice(0,60).map(p=>({clue:str(p?.clue,70),text:str(p?.text,60)}));if(Array.isArray(o.prizes))d.prizes=o.prizes.slice(0,60).map(p=>str(p,90));
  if(Array.isArray(o.pens))d.pens=o.pens.slice(0,60).map(p=>({text:str(p?.text,120),who:p?.who in WHO?p.who:'una'}));if(Array.isArray(o.wheel)&&o.wheel.length===12)d.wheel=o.wheel.map(k=>k in KIND?String(k):'200');return d};
-const clean=s=>{if(!s||!Array.isArray(s.teams)||!Array.isArray(s.q)||!s.final)return null;s.teams=s.teams.slice(0,4);for(const t of s.teams){for(const k of['tot','round','jolly'])t[k]=+t[k]||0;t.prizes=(t.prizes||[]).map(String)}for(const k of['cur','qi','val','spins','max','sec','rot','end'])s[k]=+s[k]||0;if(s.card&&'g'in s.card)s.card.g=+s.card.g||0;if(s.card&&'i'in s.card)s.card.i=+s.card.i||0;for(const k of['done','goal'])s[k]=+s[k]||0;if(s.card?.m&&!okId(s.card.m.id))s.card.m.id='nessuna';s.wheel=(s.wheel||[]).map(k=>k in ALLK?String(k):'200');return s};
+const clean=s=>{if(!s||!Array.isArray(s.teams)||!Array.isArray(s.q)||!s.final)return null;s.teams=s.teams.slice(0,4);for(const t of s.teams){for(const k of['tot','round','jolly'])t[k]=+t[k]||0;t.prizes=(t.prizes||[]).map(String)}for(const k of['cur','qi','val','spins','max','sec','rot','end'])s[k]=+s[k]||0;if(s.card&&'g'in s.card)s.card.g=+s.card.g||0;if(s.card&&'i'in s.card)s.card.i=+s.card.i||0;for(const k of['done','goal'])s[k]=+s[k]||0;if(s.card?.m&&!okId(s.card.m.id))s.card.m.id='nessuna';
+ s.fine=s.fine==='finta'?'finta':'vera';s.fakes=Array.isArray(s.fakes)?s.fakes.slice(0,30).map(fixFake):[];for(const k of['styles','allStyles'])s[k]=Array.isArray(s[k])?s[k].map(String):[];s.gpic={id:okId(s.gpic?.id)?s.gpic.id:'regalo',pic:!!s.gpic?.pic};for(const k of['fk','take'])s[k]=+s[k]||0;s.wheel=(s.wheel||[]).map(k=>k in ALLK?String(k):'200');return s};
 let C=fixC(store.get('ruota-config')), S=null, view='home', hist=[], spinning=false, fresh=null, lastFx=0, role=null;
 const uno=()=>S?.mode==='uno',phr=()=>S.fin?S.final:uno()&&!S.task?null:S.q[S.qi],who=()=>S.name||S.who||'Il festeggiato';
 
 /* suoni */
 let ac,bus=null;const beep=(f,d=.12,w=0,type='triangle',v=.16)=>{if(role==='tel'||S?.mute)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus||ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const ding=n=>{for(let i=0;i<n;i++)beep(660+i*60,.25,i*.18)},buzz=()=>{beep(150,.45,0,'sawtooth',.1);beep(110,.5,.12,'sawtooth',.1)},fan=()=>[523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.35,i*.13));
-const confetti=()=>{if(calm)return;for(let i=0;i<80;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#d81e44','#ffd35c','#fff3dc','#14949a','#f08bb6'][i%5]};--x:${Math.random()*200-100}px;--r:${Math.random()*1400}deg;animation-delay:${Math.random()*.9}s`;($('dlg').open?$('dlg'):document.body).append(e);setTimeout(()=>e.remove(),4300)}};
+const confetti=()=>{if(calm||role==='tel')return;for(let i=0;i<80;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:${['#d81e44','#ffd35c','#fff3dc','#14949a','#f08bb6'][i%5]};--x:${Math.random()*200-100}px;--r:${Math.random()*1400}deg;animation-delay:${Math.random()*.9}s`;($('dlg').open?$('dlg'):document.body).append(e);setTimeout(()=>e.remove(),4300)}};
 
 /* sigla: rullo di tamburi, motivetto originale, un colpo per ogni squadra */
 const siglaSec=k=>6.6+k*1.1+2.2;
@@ -2627,7 +2662,10 @@ const sigla=on=>{const e=$('sigla');if(!on){if(!e.hidden){e.hidden=true;e.innerH
  e.hidden=false;stopSig=jingle(S.teams.length)};
 /* effetti: vivono nello stato, così li sente e li vede la TV */
 const fx=(k,c=0,f=null)=>S.fx={id:Date.now()+Math.random(),k,c,f};
-const SND={ding:c=>ding(c),buzz,fan(){fan();setTimeout(confetti,60)},pen(){beep(220,.5,0,'square',.08);beep(196,.7,.25,'square',.08)}};
+const SND={crollo(){for(let i=0;i<14;i++)beep(520*2**(-i/5),.13,i*.075,'sawtooth',.07);beep(70,.8,1.1,'square',.1);beep(52,.9,1.1,'sawtooth',.1)},
+ rullo(){for(let t=0;t<1.9;t+=.055)beep(88+Math.random()*26,.06,t,'square',.02+.05*t)},
+ finto(){[523,659,784].forEach((f,i)=>beep(f,.2,i*.13));[311,294,277,233].forEach((f,i)=>beep(f,i>2?1:.32,.75+i*.36,'sawtooth',.09))},
+ boom(){for(let i=0;i<16;i++)beep(220*2**(i/6),.09,i*.07,'square',.06);for(let i=0;i<8;i++)beep(60+Math.random()*90,.7,1.15+i*.03,'sawtooth',.06);setTimeout(()=>{fan();confetti()},1300)},ding:c=>ding(c),buzz,fan(){fan();setTimeout(confetti,60)},pen(){beep(220,.5,0,'square',.08);beep(196,.7,.25,'square',.08)}};
 /* ruota: spicchi laccati, cornice d'oro con lampadine ferme, freccia in alto */
 const pt=(a,r)=>{a=a*Math.PI/180;return (Math.sin(a)*r).toFixed(1)+' '+(-Math.cos(a)*r).toFixed(1)};
 let wid=0;
@@ -2664,17 +2702,23 @@ const drawBoard=()=>{const el=$('board');if(!S||view!=='play')return;const W=el.
 
 /* partita */
 const fmt=n=>n.toLocaleString('it-IT',{useGrouping:'always'}), T=()=>S.teams[S.cur], ABC=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], isV=l=>'AEIOU'.includes(l);
-const canSpin=()=>S&&!spinning&&!S.card&&!S.fin&&(S.phase==='gira'||S.phase==='scelta'&&(!S.max||S.spins<S.max));
-const canCall=()=>S&&!spinning&&!S.card&&(S.phase==='lettera'||S.phase==='finL'||S.phase==='uL');
+const consOut=()=>!uno()&&!S.fin&&![...S.q[S.qi].text].some(c=>isL(c)&&!isV(norm(c))&&!S.used.includes(norm(c)));
+const canSpin=()=>S&&!spinning&&!S.card&&!S.fin&&!consOut()&&(S.phase==='gira'||S.phase==='scelta'&&(!S.max||S.spins<S.max));
+const canCall=l=>S&&!spinning&&!S.card&&(S.phase==='lettera'||S.phase==='finL'||S.phase==='uL'||isV(l)&&!uno()&&(S.phase==='gira'||S.phase==='scelta'&&(!S.max||S.spins<S.max))&&consOut());
 const push=()=>{const d=copy(S);if(['menu','team','chiudi','risolvi'].includes(d.card?.t))d.card=null;hist.push(d);if(hist.length>40)hist.shift()};
 const phraseOK=p=>[...(p.text||'')].filter(isL).length>1;
 const next=msg=>{S.cur=(S.cur+1)%S.teams.length;S.spins=0;S.phase='gira';S.msg=msg||''};
-const lose=(msg,all)=>{fx('buzz');if(T().jolly>0)S.card={t:'jolly',msg,all};else{if(all)T().round=0;next(msg)}};
+const lose=(msg,all,k)=>{fx(k?'crollo':'buzz');if(T().jolly>0)S.card={t:'jolly',msg,all,k};else perso(msg,all,k)};
+const perso=(msg,all,k)=>{const c={t:'perso',k,n:T().name,p:T().round};if(all)T().round=0;next(k?'':msg);S.card=k?{...c,nx:T().name}:null};
 const newQ=()=>{S.used=[];S.open=false;S.cur=S.qi%S.teams.length;S.spins=0;S.phase='gira';S.msg='';S.card=null};
 const solved=()=>{const t=T(),g=Math.max(500,t.round);t.tot+=g;t.prizes.push(...S.pot);S.card={t:'ok',i:S.cur,g,pr:S.pot};S.pot=[];S.teams.forEach(x=>x.round=0);S.open=true;fx('fan',0,'*')};
 const rank=()=>{S.open=true;S.teams.forEach(x=>x.round=0);if(S.teams.every(t=>!t.tot))return finale();S.card={t:'vince'};fx('fan')};
 const finale=()=>{S.card=null;S.fin=true;S.used=[];S.msg='';S.end=0;S.over=false;if(!phraseOK(S.final))return gift();S.open=false;S.phase='finL'};
-const gift=()=>{S.open=true;S.end=0;S.phase='fine';S.card={t:'regalo'};fx('fan',0,'*')};
+const gift=()=>{S.open=true;S.end=0;if(S.fine==='finta'){S.phase='svela';if(!phraseOK(S.final))return annuncio();return fx('fan',0,'*')}S.phase='fine';S.card={t:'regalo',m:S.gpic};fx('fan',0,'*')};
+/* finta sorpresa: annunci sbagliati, regalo vero, recita, Sorpresometro (truccato: il primo voto è sempre pessimo), attestato */
+const annuncio=()=>{S.card={t:'annuncio'};fx('rullo')};
+const stile=()=>{if(!S.styles.length)S.styles=shuffle(S.allStyles);S.card={t:'stile',s:S.styles.pop()||'Come viene viene'};fx('pen')};
+const SCUSE=['Scusate, errore della regia.','Ci dicono che era la busta sbagliata.','Un attimo, avevamo letto male.'];
 const drawPen=()=>{if(!S.pens.length)S.pens=shuffle(S.allPens);return S.pens.pop()};
 /* un solo protagonista: ogni prova superata accende una stella, tutte accese portano al finale */
 const drawTrial=()=>{if(!S.trials.length)S.trials=shuffle(S.allTrials);return S.trials.pop()||'Il pubblico sceglie una prova'};
@@ -2690,8 +2734,8 @@ const landU=w=>{S.spins++;S.msg='';
  S.card={t:'prova',p:drawTrial()};fx('pen')};
 const land=k=>{const w=S.wheel[k];if(uno())return landU(w);S.spins++;S.msg='';
  if(w==='ricordo'&&S.mems.length){S.card={t:'ricordo',m:S.mems.pop()};return fx('ding',2)}
- if(w==='passa')return lose('Passa: turno finito.');
- if(w==='perdi')return lose('Perdi tutto: via i punti di questa frase.',true);
+ if(w==='passa')return lose('Passa: turno finito.',false,'passa');
+ if(w==='perdi')return lose('Perdi tutto: via i punti di questa frase.',true,'perdi');
  if(w==='jolly'){S.spins--;T().jolly++;S.phase='gira';S.msg='Jolly conquistato: vi salva da un errore. Girate ancora.';return fx('ding',3)}
  if(w==='pen'){const p=drawPen();if(p){S.card={t:'pen',p};return fx('pen')}}
  if(w==='premio'&&S.prizes.length){const p=S.prizes.pop();S.pot.push(p);S.card={t:'premio',p};return fx('ding',4)}
@@ -2700,15 +2744,15 @@ const DUR=5200;
 const anim=(from,to,done)=>{const dur=calm?300:DUR;let t0,last=-1;const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/dur),q=from+(to-from)*(1-(1-p)**3.4),ix=Math.floor(((-q%360)+360)%360/30);if(ix!==last){last=ix;beep(900,.04,0,'square',.05)}turn($('wh'),q);if(p<1)requestAnimationFrame(f);else done?.()};requestAnimationFrame(f)};
 const settle=()=>{if(!S?.spin)return;const{k,to}=S.spin;S.spin=null;S.rot=to%360;spinning=false;land(k)};
 const spin=()=>{if(!canSpin())return;push();const k=Math.random()*12|0,from=S.rot,to=from+360*5+(((-(k*30+15+(Math.random()-.5)*22)-from)%360)+360)%360;S.spin={id:Date.now(),k,from,to};S.msg='';spinning=true;render();const me=S;if(role==='solo')anim(from,to);setTimeout(()=>{if(S===me){settle();render()}},(calm&&role==='solo'?300:DUR)+250)};
-const call=l=>{if(!canCall()||S.used.includes(l))return;push();S.used.push(l);const txt=phr().text,n=[...txt].filter(c=>norm(c)===l).length,left=[...txt].some(c=>isL(c)&&!S.used.includes(norm(c)));
+const call=l=>{if(!canCall(l)||S.used.includes(l))return;push();if(S.phase==='gira'||S.phase==='scelta')S.spins++;S.used.push(l);const txt=phr().text,n=[...txt].filter(c=>norm(c)===l).length,left=[...txt].some(c=>isL(c)&&!S.used.includes(norm(c)));
  if(S.fin){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l}: ${n===1?'compare una volta':'compare '+n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=5||!left)S.phase='finT';return render()}
  if(uno()){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l} compare ${n===1?'una volta':n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=6||!left)S.phase='uG';return render()}
  if(!n){lose(`Niente ${l}.`);return render()}
- fx('ding',n,l);const g=isV(l)?0:S.val*n;T().round+=g;S.msg=`${l} compare ${n===1?'una volta':n+' volte'}${g?`: +${fmt(g)} punti.`:'.'}`;S.phase='scelta';if(!left)solved();render()};
+ fx('ding',n,l);const g=isV(l)?0:S.val*n;T().round+=g;S.msg=`${l} compare ${n===1?'una volta':n+' volte'}${g?`: +${fmt(g)} punti.`:'.'}`;S.phase='scelta';if(!left)solved();else if(!isV(l)&&consOut())S.msg+=' Consonanti finite!';render()};
 const start=()=>{const u=C.mode==='uno',all=C.phrases.filter(phraseOK),q=u?all:all.slice(0,C.nq);if(!u&&!q.length){$('warn').textContent='Serve almeno una frase: aggiungila in "Prepara frasi e premi".';$('warn').hidden=false;return}
  const pens=C.pens.filter(p=>p.text.trim()),tr=C.trials.filter(p=>p.trim()),mk=name=>({name,tot:0,round:0,jolly:0,prizes:[]}),w=C.who.trim()||'Il festeggiato';hist=[];
  S={mode:C.mode,title:C.title.trim(),name:C.name.trim(),who:w,wish:C.wish.trim()||'Auguri!',goal:C.goal,done:0,task:null,mute:false,spin:null,fx:null,teams:u?[mk(C.name.trim()||w)]:C.teams.slice(0,C.nT).map((n,i)=>mk(n.trim()||COL[i][2])),cur:0,q:copy(q),qi:0,used:[],open:false,phase:'sigla',sig:Date.now(),val:0,spins:0,max:u?0:+C.max,sec:+C.sec,pot:[],prizes:shuffle(C.prizes.filter(p=>p.trim())),
-  mems:shuffle(copy(C.memories.filter(m=>m.q.trim()||m.pic))),allTrials:tr,trials:shuffle(tr),allPens:u?[]:copy(pens),pens:u?[]:shuffle(pens),wheel:[...(u?C.wheel1:C.wheel)],final:copy(C.final),gift:C.gift,rot:0,msg:'',card:null,fin:false,end:0};
+  mems:shuffle(copy(C.memories.filter(m=>m.q.trim()||m.pic))),allTrials:tr,trials:shuffle(tr),allPens:u?[]:copy(pens),pens:u?[]:shuffle(pens),wheel:[...(u?C.wheel1:C.wheel)],final:copy(C.fine==='finta'?C.finta:C.final),gift:C.gift.trim(),gpic:copy(C.gpic),fine:C.fine,fakes:copy(C.fakes.filter(f=>f.text.trim()||f.pic)),fk:0,take:0,allStyles:C.styles.filter(p=>p.trim()),styles:shuffle(C.styles.filter(p=>p.trim())),rot:0,msg:'',card:null,fin:false,end:0};
  const me=S.sig;go('play');sendPics();setTimeout(()=>{if(S?.sig===me&&S.phase==='sigla')A.via1()},siglaSec(S.teams.length)*1000+(role==='tel'?400:0))};
 
 /* azioni */
@@ -2725,10 +2769,10 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
  tnew(){push();S.card.p=drawTrial();render()},unext(){push();after(S.card.m);render()},
  done(e){push();S.done=Math.max(0,Math.min(S.goal,S.done+ +e.dataset.n));render()},md(e){C.mode=e.dataset.n;save();render()},
  occ(e){const o=OCC[e.dataset.n];if(!o)return;[C.who,C.wish]=o;save();lists()},
- photo(e){picFor=C.memories[+e.dataset.i];$('pic').click()},nophoto(e){const m=C.memories[+e.dataset.i];m.pic=false;save();lists()},
+ photo(e){picFor=picOf(e);$('pic').click()},nophoto(e){picOf(e).pic=false;save();lists()},
  pass(){push();S.card=null;next('Turno passato.');render()},
  jy(){push();T().jolly--;S.card=null;S.phase='gira';S.spins=Math.max(0,Math.min(S.spins,(S.max||99)-1));S.msg='Jolly usato: il turno resta vostro.';render()},
- jn(){push();const c=S.card;S.card=null;if(c.all)T().round=0;next(c.msg);render()},
+ jn(){push();const c=S.card;S.card=null;perso(c.msg,c.all,c.k);render()},
  pdone(){push();S.card=null;S.val=200;S.phase='lettera';S.msg='Penitenza superata!';fx('ding',3);render()},
  pnew(){push();S.card.p=drawPen();render()},pskip(){push();S.card=null;next('Penitenza saltata.');render()},
  pr(){push();S.card=null;S.val=200;S.phase='lettera';render()},
@@ -2736,6 +2780,13 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
  reveal(){push();S.teams.forEach(t=>t.round=0);S.open=true;fx('ding',1,'*');S.card={t:'svelata'};render()},
  rank(){push();rank();render()},fin(){push();finale();render()},
  via(){push();S.end=Date.now()+S.sec*1000;render()},gift(){push();gift();render()},
+ gran(){push();annuncio();render()},
+ fsv(e){push();const[f]=S.fakes.splice(+e.dataset.i||S.fk,1);if(!f)return A.fve();S.fakes.splice(S.fk++,0,f);S.card={t:'falso',m:f};fx('finto');render()},
+ fve(){if(S.card?.t==='annuncio'&&S.fk<S.fakes.length)push();S.card={t:'vero',m:S.gpic};fx('fan');render()},
+ fst(){push();stile();render()},fme(){push();S.card={t:'metro',r:0};fx('rullo');render()},
+ fvo(){push();S.take++;const r=S.take>1?2:1;S.card={t:'metro',r};fx(r>1?'boom':'finto');render()},
+ fat(){push();S.phase='fine';S.card={t:'attesta',d:new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})};fx('fan');render()},
+ fine(e){C.fine=e.dataset.n==='vera'?'vera':'finta';save();lists()},
  team(e){if(!spinning){S.card={t:'team',i:+e.dataset.i};render()}},
  pts(e){push();const t=S.teams[S.card.i];t.tot=Math.max(0,t.tot+ +e.dataset.n);render()},
  jp(){push();S.teams[S.card.i].jolly++;render()},
@@ -2743,10 +2794,10 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
  snd(){S.mute=!S.mute;render()},full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.())?.catch?.(()=>{})},
  ask(){S.card={t:'chiudi'};render()},quit(){S=null;hist=[];sync();go('setup')},
  nt(e){C.nT=+e.dataset.n;save();render()},
- add(e){const l=e.dataset.l;C[l].push(l==='prizes'||l==='trials'?'':l==='memories'?{id:newId(),q:'',a:'',pic:false}:l==='pens'?{text:'',who:'una'}:{clue:'',text:''});save();lists();$({phrases:'lp',prizes:'lr',pens:'ln',memories:'lm2',trials:'lt2'}[l]).lastElementChild.querySelector('input').focus()},
+ add(e){const l=e.dataset.l;C[l].push(l==='prizes'||l==='trials'||l==='styles'?'':l==='fakes'?{id:newId(),text:'',pic:false}:l==='memories'?{id:newId(),q:'',a:'',pic:false}:l==='pens'?{text:'',who:'una'}:{clue:'',text:''});save();lists();$({phrases:'lp',prizes:'lr',pens:'ln',memories:'lm2',trials:'lt2',fakes:'lf',styles:'ls'}[l]).lastElementChild.querySelector('input').focus()},
  del(e){const l=e.dataset.l,i=+e.dataset.i;gone={l,i,v:C[l][i]};C[l].splice(i,1);save();lists();$('toast').firstElementChild.textContent='Voce eliminata';$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)},
  free(){boss='';sess.set('ruota-boss','');conn?.close();conn=null;linkOK=false;showLink()},
- async exp(){const foto={};for(const m of C.memories)if(m.pic){const d=await picGet(m.id);if(d)foto[m.id]=d}const u=URL.createObjectURL(new Blob([JSON.stringify({...C,foto})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='party-wheel.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
+ async exp(){const foto={};for(const m of allPics())if(m.pic){const d=await picGet(m.id);if(d)foto[m.id]=d}const u=URL.createObjectURL(new Blob([JSON.stringify({...C,foto})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='party-wheel.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)},
  pick(){$('file').click()},reset(){swap(copy(DEF),'Rimessi gli esempi')},
  restore(){if(gone?.all){C=gone.all;gone=null;save();lists()}else if(gone){C[gone.l].splice(gone.i,0,gone.v);gone=null;save();lists()}$('toast').hidden=true},
  up(e){const i=+e.dataset.i,p=C.phrases;[p[i-1],p[i]]=[p[i],p[i-1]];save();lists()}};
@@ -2756,6 +2807,9 @@ $('dlg').addEventListener('cancel',e=>{e.preventDefault();if(['menu','team','chi
 
 /* carte */
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const back=()=>hist.length?btn('undo','Indietro'):'',img=m=>m?.pic?`<img data-pic="${esc(m.id)}" alt="">`:'';
+const metro=k=>{const p=(a,q)=>pt(a,q),seg=['#2f5fc4','#14949a','#ffd35c','#ff8f5e','#d81e44'].map((c,i)=>`<path d="M${p(-90+i*36,130)}A130 130 0 0 1 ${p(-54+i*36,130)}L${p(-54+i*36,78)}A78 78 0 0 0 ${p(-90+i*36,78)}Z" fill="${c}" stroke="#260309" stroke-width="3"/>`).join('');
+ return `<svg class="mt m${+k||0}" viewBox="-160 -146 320 182" role="img" aria-label="Sorpresometro"><path d="M-144 12V0A144 144 0 0 1 144 0V12Z" fill="#e2a22a"/>${seg}<path class="ago" d="M-7 0L0 -122L7 0Z" fill="#fff3dc" stroke="#260309" stroke-width="3" stroke-linejoin="round"/><circle r="17" fill="#e2a22a" stroke="#260309" stroke-width="3"/><g font-family="Lilita One,sans-serif" font-size="17" fill="#fff3dc"><text x="-148" y="33">Statua di sale</text><text x="148" y="33" text-anchor="end">Svenimento</text></g></svg>`};
 const card=c=>{const lst=a=>a.map(esc).join(', ');switch(c.t){
  case'pen':return['pen',`<p>${WHO[c.p.who]}</p><h2>Penitenza!</h2><p>${esc(c.p.text)}</p><div class="row">${btn('pdone','Fatta!','go')+btn('pnew','Un\'altra')+btn('pskip','Saltiamola')}</div>`];
  case'ricordo':{const m=c.m,im=m.pic?`<img data-pic="${esc(m.id)}" alt="Foto del ricordo">`:'',ans=role==='tel'&&m.a?`<p>Risposta: <b>${esc(m.a)}</b></p>`:'';return c.fine?['foto',`${im}<p>${c.ok?'Indovinato!':'Non era facile!'}</p><h2>${esc(m.a||(c.ok?'Che memoria!':'Raccontatecelo voi!'))}</h2><div class="row">${btn('mnext','Continua','go')}</div>`]:['foto',`<h2>Momento nostalgia</h2>${im}<p>${esc(m.q||'Che ricordo è questo?')}</p>${ans}<div class="row">${btn('okm','Indovinato!','go')+btn('kom','Non indovinato')}</div>`]}
@@ -2769,14 +2823,25 @@ const card=c=>{const lst=a=>a.map(esc).join(', ');switch(c.t){
  case'jolly':return['',`<h2>Usate il jolly?</h2><p>${esc(c.msg)} Con il jolly il turno resta vostro${c.all?' e non perdete i punti':''}.</p><div class="row">${btn('jy','Usa il jolly','go')+btn('jn','No, lo teniamo')}</div>`];
  case'risolvi':return['',`<h2>Dite la frase ad alta voce</h2><p>${esc(T().name)}, una sola risposta. ${role==='tel'?'Soluzione: <b>'+esc(S.q[S.qi].text)+'</b>':'Decide chi conduce.'}</p><div class="row">${btn('yes','È giusta','go')+btn('no','È sbagliata')+btn('close','Torna indietro')}</div>`];
  case'ok':return['win',`<h2>${esc(S.q[S.qi].text)}</h2><p>${esc(S.teams[c.i].name)} incassa ${fmt(c.g)} punti${c.pr.length?' e vince: '+lst(c.pr):''}.</p><div class="row">${btn('fwd',S.qi+1<S.q.length?'Prossima frase':'Classifica','go')}</div>`];
+ case'perso':return[c.k==='perdi'?'ko':'ko pas',`<h2>${c.k==='perdi'?'Perdi tutto!':'Passa!'}</h2><p>${c.k==='perdi'&&+c.p>0?`${esc(c.n)}: spariscono ${fmt(+c.p)} punti`:`${esc(c.n)}: turno finito`}</p><p>Ora tocca a <b>${esc(c.nx)}</b></p><div class="row">${btn('close','Avanti','go')}</div>`];
  case'svelata':return['',`<h2>${esc(S.q[S.qi].text)}</h2><p>Nessuno incassa.${S.pot.length?' Restano in palio: '+lst(S.pot)+'.':''}</p><div class="row">${btn('fwd',S.qi+1<S.q.length?'Prossima frase':'Classifica','go')}</div>`];
  case'vince':{const o=[...S.teams].sort((a,b)=>b.tot-a.tot),w=o.filter(t=>t.tot===o[0].tot);return['win',`<h2>${w.length>1?'Parità in testa!':esc(w[0].name)+' vince!'}</h2>${o.map(t=>`<p><b>${esc(t.name)}</b>: ${fmt(t.tot)} punti${t.prizes.length?'. Premi: '+lst(t.prizes):''}</p>`).join('')}<div class="row">${btn('fin','Al gran finale','go')}</div>`]}
- case'regalo':return['win',`<p>${S.name?'Il regalo per '+esc(S.name)+' è':'Il regalo è'}</p><h2>${esc(S.gift||S.final.text)}</h2><p>${esc(S.wish||'Auguri!')}</p><div class="row">${btn('close','Chiudi','go')}</div>`];
+ case'regalo':return['win reg',`${img(c.m)}<p>${S.name?'Il regalo per '+esc(S.name)+' è':'Il regalo è'}</p><h2>${esc(S.gift||S.final.text)}</h2><p>${esc(S.wish||'Auguri!')}</p><div class="row">${btn('close','Chiudi','go')}</div>`];
+ case'annuncio':{const k=S.fk,altri=S.fakes.slice(k),ini=!k?'Signore e signori, un attimo di silenzio.':altri.length?SCUSE[(k-1)%SCUSE.length]:'Va bene, adesso sul serio.',vero=btn('fve','Svela il regalo vero',altri.length&&role==='tel'?'':'go');
+  return['ann',`<p>${ini}</p><h2>Il regalo è<span class="pun"><i>.</i><i>.</i><i>.</i></span></h2>${role==='tel'&&altri.length?`<p class="pr">Scegliete che cosa annunciare. Questa lista la vedete solo voi.</p><div class="sc">${altri.map((f,i)=>`<button data-a="fsv" data-i="${k+i}">${f.pic?`<img data-pic="${esc(f.id)}" alt="">`:''}<span>${esc(f.text||'Solo la foto')}</span></button>`).join('')}</div>`:''}<div class="row">${(altri.length&&role!=='tel'?btn('fsv','Svela!','go',`data-i="${k}"`):'')+vero+back()}</div>`]}
+ case'falso':return['win reg',`${img(c.m)}<p>Il regalo è</p><h2>${esc(c.m.text||'Questo!')}</h2><div class="row">${btn('gran','Ops, regalo sbagliato','go')+back()}</div>`];
+ case'vero':return['win reg',`${img(c.m)}<p>Il regalo è</p><h2>${esc(S.gift||'Quello che sapete già')}</h2><p>Che sorpresa! Chi l'avrebbe mai detto.</p><div class="row">${btn('fst','E ora la reazione','go')+btn('fat','Vai all\'attestato')+back()}</div>`];
+ case'stile':return['pen',`<p>${esc(who())}: ${S.take?'si rifà, con più convinzione':'ora serve una reazione sorpresa'}</p><h2>${esc(c.s)}</h2><p>Al via degli invitati, si recita!</p><div class="row">${btn('fme','Accendi il Sorpresometro','go')+btn('fst','Un altro stile')+back()}</div>`];
+ case'metro':return['met',`<p>${['Invitati, fatevi sentire!','Punteggio: 2 su 10','Punteggio: 11 su 10'][c.r]||''}</p>${metro(c.r)}<h2>${['Sorpresometro','Non ci ha creduto nessuno','Sorpresometro distrutto!'][c.r]||''}</h2><div class="row">${c.r===0?btn('fvo','Dai il voto','go'):c.r===1?btn('fst','Si rifà','go')+btn('fat','Vai all\'attestato'):btn('fat','Consegna l\'attestato','go')}${back()}</div>`];
+ case'attesta':return['att',`<p>Attestato ufficiale di sorpresa</p><h2>${esc(who())}</h2><p>Per avere accolto un regalo già noto a tutti con uno stupore</p><div class="tim"><b>quasi<br>credibile</b></div><p>${esc(S.wish||'Auguri!')}<br><small>${esc(c.d)}</small></p><div class="row">${btn('close','Chiudi','go')+back()}</div>`];
  case'team':{const t=S.teams[c.i];if(uno())return['',`<h2>${S.done} di ${S.goal} prove</h2><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${btn('done','Togli una prova','','data-n="-1"')+btn('done','Aggiungi una prova','','data-n="1"')+btn('jp','+1 jolly')}</div><div class="row">${btn('close','Fatto','go')}</div>`];return['',`<h2>${fmt(t.tot)} punti</h2><p><label for="tn">Nome della squadra</label></p><input id="tn" maxlength="24" value="${esc(t.name)}"><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${[-500,-100,100,500].map(n=>btn('pts',(n>0?'+':'−')+Math.abs(n),'',`data-n="${n}"`)).join('')+btn('jp','+1 jolly')}</div><div class="row">${btn('close','Fatto','go')}</div>`]}
  case'chiudi':return['',`<h2>Chiudere la partita?</h2><p>Punti e premi vinti si azzerano. Frasi e premi preparati restano.</p><div class="row">${btn('quit','Chiudi la partita','go')+btn('close','Continua a giocare')}</div>`];
  case'menu':return['',`<h2>Regia</h2><p>${uno()?'Per correggere le prove superate, toccate il nome in basso.':'Per correggere punti o nomi, toccate una squadra in basso.'}</p><div class="row">${(S.fin?'':uno()?btn('rank','Vai al finale'):btn('pass','Passa il turno')+btn('reveal','Svela la frase e vai avanti')+btn('rank','Vai al finale')+(S.teams.length<4?btn('addt','Aggiungi una squadra'):''))+btn('snd',S.mute?'Attiva i suoni':'Togli i suoni')+(role==='solo'?btn('full','Schermo intero'):btn('role','Cambia dispositivo'))+btn('ask','Chiudi la partita')}</div><div class="row">${btn('close','Torna al gioco','go')}</div>`]}return['','']};
 
+const esempi=()=>{const n=C.phrases.filter(phraseOK).slice(0,C.mode==='uno'?99:C.nq).filter(p=>DEF.phrases.some(q=>q.text===p.text)).length,m=C.memories.filter(x=>DEF.memories.some(q=>q.q===x.q&&q.a===x.a)).length;
+ return[n?(n===1?'una frase':n+' frasi'):'',m?(m===1?'un ricordo':m+' ricordi'):'',C.gift===DEF.gift?'il regalo':''].filter(Boolean)};
 /* disegno */
+const aVoce=()=>S?.card?.t==='risolvi'&&role!=='tel';
 const go=v=>{view=v;$('toast').hidden=true;if(v==='prep')lists();render();scrollTo(0,0)};
 let whKey='';
 const render=()=>{for(const v of['home','setup','wait','play','prep'])$(v).hidden=v!==view;document.body.className=role||'';
@@ -2788,20 +2853,21 @@ const render=()=>{for(const v of['home','setup','wait','play','prep'])$(v).hidde
   $('nt').innerHTML=[2,3,4].map(n=>seg('nt',n,n,n===C.nT)).join('');
   $('names').innerHTML=C.teams.slice(0,C.nT).map((n,i)=>`<input id="n${i}" data-n="${i}" maxlength="24" aria-label="Nome squadra ${i+1}" placeholder="${COL[i][2]}" style="--c:${COL[i][0]}" value="${esc(n)}">`).join('');
   $('goal').innerHTML=[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===C.goal?'selected':''}>${n} prove</option>`).join('');
-  const m=C.phrases.filter(phraseOK).length;$('nq').innerHTML=[...Array(m)].map((_,i)=>`<option value="${i+1}" ${i+1===Math.min(C.nq,m)?'selected':''}>${i+1}${i===0?' frase':' frasi'}, circa ${(i+1)*6} minuti</option>`).join('');$('warn').hidden=true}
+  const m=C.phrases.filter(phraseOK).length;$('nq').innerHTML=[...Array(m)].map((_,i)=>`<option value="${i+1}" ${i+1===Math.min(C.nq,m)?'selected':''}>${i+1}${i===0?' frase':' frasi'}, circa ${(i+1)*6} minuti</option>`).join('');$('warn').hidden=true;const e=esempi();$('ese').hidden=!e.length;$('ese').innerHTML=e.length?`<b>Ci sono ancora gli esempi:</b> ${e.join(', ')}. Cambiateli in "Prepara frasi e premi".`:''}
  if(view==='play'&&S){const f=S.fin,key=S.wheel.join();if(key!==whKey){$('wh').innerHTML=wheelSVG(S.wheel);whKey=key}$('wh').classList.toggle('fast',spinning);if(!spinning)turn($('wh'),S.rot);
   const nf=S.fx&&S.fx.id!==lastFx&&!spinning;fresh=nf?S.fx.f:null;
   const u=uno(),pz=phr();$('clue').textContent=pz?pz.clue:`Prove superate: ${S.done} di ${S.goal}`;$('count').textContent=f?'Gran finale':u?(S.task?'Frase da indovinare':''):`Frase ${S.qi+1} di ${S.q.length}`;$('sol').hidden=!pz;$('abc').hidden=!pz;$('undo').disabled=!hist.length||spinning;
   drawBoard();
   if(pz){const t=pz.text;$('sol').innerHTML=`Soluzione, solo per voi<b>${[...t].map(c=>!isL(c)||S.open||S.used.includes(norm(c))?esc(c):`<i>${esc(c)}</i>`).join('')}</b>`}
   const nm=T().name,sp=canSpin(),k5=5-S.used.length,k6=6-S.used.length;
-  const say=spinning?['La ruota gira…','']:{sigla:['Sigla in onda…',`Poi si comincia: ${nm}.`],uL:[`${nm}: ancora ${k6} ${k6===1?'lettera':'lettere'}, oppure la soluzione`,S.msg],uG:[`${nm}: che cosa c'è scritto?`,S.msg],gira:[u?`${nm}: si gira la ruota!`:`${nm}, girate la ruota!`,S.msg],lettera:[`${S.val} punti a consonante: chiamate una lettera`,S.msg],scelta:[S.open?'Frase svelata!':sp||S.card?`${nm}, girate ancora o risolvete?`:`${nm}, ultima occasione: risolvete o passate`,S.msg],finL:[`${who()}: ancora ${k5} ${k5===1?'lettera':'lettere'} da chiamare`,S.msg],finT:[S.end?(S.over?'Tempo scaduto!':'Che cosa c\'è scritto? Aiutate tutti!'):`Pronti? ${S.sec} secondi per indovinare`,S.msg],fine:[S.wish||'Auguri!','Il regalo è svelato.']}[S.phase];
+  const say=spinning?['La ruota gira…','']:{sigla:['Sigla in onda…',`Poi si comincia: ${nm}.`],uL:[`${nm}: ancora ${k6} ${k6===1?'lettera':'lettere'}, oppure la soluzione`,S.msg],uG:[`${nm}: che cosa c'è scritto?`,S.msg],gira:[u?`${nm}: si gira la ruota!`:consOut()?`${nm}: una vocale, oppure risolvete`:`${nm}, girate la ruota!`,S.msg||(consOut()?'Consonanti finite: la ruota si ferma.':'')],lettera:[`${S.val} punti a consonante: chiamate una lettera`,S.msg],scelta:[S.open?'Frase svelata!':consOut()&&(!S.max||S.spins<S.max)?`${nm}: una vocale, oppure risolvete`:sp||S.card?`${nm}, girate ancora o risolvete?`:`${nm}, ultima occasione: risolvete o passate`,S.msg],finL:[`${who()}: ancora ${k5} ${k5===1?'lettera':'lettere'} da chiamare`,S.msg],finT:[S.end?(S.over?'Tempo scaduto!':'Che cosa c\'è scritto? Aiutate tutti!'):`Pronti? ${S.sec} secondi per indovinare`,S.msg],svela:['E ora, l\'annuncio ufficiale del regalo','Si prega di mantenere un contegno.'],fine:[S.wish||'Auguri!',S.fine==='finta'?'Sorpresa certificata.':'Il regalo è svelato.']}[S.phase];
+  if(aVoce()){say[0]=`${nm}: dite la frase ad alta voce!`;say[1]='Una sola risposta.'}
   $('say').innerHTML=`<p class="big">${esc(say[0])}</p>${say[1]?`<p>${esc(say[1])}</p>`:''}${S.phase==='finT'&&S.end?'<p id="time" class="big"></p>':''}${S.pot.length&&!f?`<p>In palio: ${esc(S.pot.join(', '))}</p>`:''}`;
-  const cc=canCall();$('abc').innerHTML=ABC.map(l=>`<button data-k="${l}" class="${isV(l)?'v':''}" ${(role!=='tv'&&!cc)||S.used.includes(l)?'disabled':''}>${l}</button>`).join('');
-  $('act').innerHTML=spinning?'':{sigla:btn('via1','Salta la sigla','go'),uL:btn('up1','Ha indovinato','go')+btn('uko','Non ha indovinato'),uG:btn('up1','Ha indovinato','go')+btn('uko','Non ha indovinato'),gira:btn('spin','Gira la ruota','go')+(u?'':btn('solve','Risolvi')),lettera:'',scelta:(sp?btn('spin','Gira ancora','go'):'')+btn('solve','Risolvi',sp?'':'go')+btn('pass','Passa'),finL:'',finT:S.end?btn('gift','Indovinata!','go')+btn('gift','Svela la frase'):btn('via','Via al tempo','go'),fine:btn('quit','Nuova partita','go')}[S.phase];
-  $('teams').innerHTML=S.teams.map((t,i)=>`<button data-a="team" data-i="${i}" class="${!f&&i===S.cur||f?'on':''}" style="--c:${COL[i][0]};--k:${COL[i][1]}"><span>${esc(t.name)}</span><b class="big">${u?`${S.done}/${S.goal}`:fmt(t.tot)}</b><small>${[t.round?`+${fmt(t.round)} su questa frase`:'',t.jolly?`${t.jolly} jolly`:'',t.prizes.length?(t.prizes.length===1?'1 premio':t.prizes.length+' premi'):''].filter(Boolean).join(' · ')||'&nbsp;'}</small></button>`).join('');
+  $('abc').innerHTML=ABC.map(l=>`<button data-k="${l}" class="${isV(l)?'v':''}" ${(role!=='tv'&&!canCall(l))||S.used.includes(l)?'disabled':''}>${l}</button>`).join('');
+  $('act').innerHTML=spinning?'':aVoce()?btn('yes','È giusta','go')+btn('no','È sbagliata')+btn('close','Torna indietro'):{sigla:btn('via1','Salta la sigla','go'),uL:btn('up1','Ha indovinato','go')+btn('uko','Non ha indovinato'),uG:btn('up1','Ha indovinato','go')+btn('uko','Non ha indovinato'),gira:!u&&consOut()?btn('solve','Risolvi','go')+btn('pass','Passa'):btn('spin','Gira la ruota','go')+(u?'':btn('solve','Risolvi')),lettera:'',scelta:(sp?btn('spin','Gira ancora','go'):'')+btn('solve','Risolvi',sp?'':'go')+btn('pass','Passa'),finL:'',finT:S.end?btn('gift','Indovinata!','go')+btn('gift','Svela la frase'):btn('via','Via al tempo','go'),svela:btn('gran','Annuncia il regalo','go'),fine:btn('quit','Nuova partita','go')}[S.phase];
+  $('teams').innerHTML=S.teams.map((t,i)=>`<button data-a="team" data-i="${i}" class="${!f&&i===S.cur||f?'on':''}" style="--c:${COL[i][0]};--k:${COL[i][1]}"><span>${esc(t.name)}</span><b class="big">${u?`${S.done}/${S.goal}`:fmt(t.tot)}</b><small>${[t.round?`<strong>+${fmt(t.round)}</strong> in gioco`:'',t.jolly?`${t.jolly} jolly`:'',t.prizes.length?(t.prizes.length===1?'1 premio':t.prizes.length+' premi'):''].filter(Boolean).join(' · ')||'&nbsp;'}</small></button>`).join('');
   showLink();tick();if(nf){lastFx=S.fx.id;SND[S.fx.k]?.(S.fx.c)}fresh=null;sync()}
- if(view==='play'&&S?.card){const[c,h]=card(S.card);d.className=c;d.innerHTML=h;if(!d.open)d.showModal();fillPics()}else if(d.open)d.close()};
+ if(view==='play'&&S?.card&&!aVoce()){let[c,h]=card(S.card);if(role!=='tv'&&hist.length&&!['menu','team','chiudi','risolvi'].includes(S.card.t)&&!h.includes('data-a="undo"'))h+=`<div class="row">${btn('undo','Annulla mossa')}</div>`;d.className=c;d.innerHTML=h;if(!d.open)d.showModal();fillPics()}else if(d.open)d.close()};
 let ends={};const endAt=()=>{if(role!=='tv')return S.end;if(ends.e!==S.end)ends={e:S.end,at:Date.now()+S.sec*1000};return ends.at};
 const tick=()=>{const e=$('time');if(!e||!S?.end)return;const l=S.over?0:Math.max(0,Math.ceil((endAt()-Date.now())/1000));if(e.textContent!==String(l)){e.textContent=l;if(l&&l<=10)beep(700,.08)}if(!l&&!S.over&&role!=='tv'){S.over=true;buzz();render()}};
 setInterval(tick,250);
@@ -2818,12 +2884,20 @@ const lists=()=>{const a=document.activeElement?.id;
  $('lr').innerHTML=C.prizes.map((p,i)=>`<div class="li"><input id="pr${i}" data-p="prizes.${i}" maxlength="90" aria-label="Premio ${i+1}" value="${esc(p)}">${del('prizes',i)}</div>`).join('');
  $('ln').innerHTML=C.pens.map((p,i)=>`<div class="li"><input id="pn${i}" data-p="pens.${i}.text" maxlength="120" aria-label="Penitenza ${i+1}" value="${esc(p.text)}"><select id="pw${i}" data-p="pens.${i}.who" aria-label="Chi fa la penitenza ${i+1}">${[['una','Una persona'],['squadra','La squadra'],['tutti','Tutti']].map(([v,t])=>`<option value="${v}" ${v===p.who?'selected':''}>${t}</option>`).join('')}</select>${del('pens',i)}</div>`).join('');
  $('occ').innerHTML=Object.entries(OCC).map(([k,v])=>`<button data-a="occ" data-n="${k}" aria-pressed="${v[0]===C.who&&v[1]===C.wish}">${k}</button>`).join('');
+ const ph=(m,l,i,n)=>`<button class="ph" data-a="photo" data-l="${l}" data-i="${i}" aria-label="${m.pic?'Cambia':'Aggiungi'} la foto ${n}">${m.pic?`<img data-pic="${esc(m.id)}" alt="">`:'Aggiungi foto'}</button>`,noph=(m,l,i)=>m.pic?`<button data-a="nophoto" data-l="${l}" data-i="${i}">Togli foto</button>`:'',ff=C.fine==='finta';
+ $('fin').innerHTML=[['finta','Finta sorpresa'],['vera','Sorpresa normale']].map(([v,t])=>`<button data-a="fine" data-n="${v}" aria-pressed="${v===C.fine}">${t}</button>`).join('');
+ $('fd').textContent=ff?'Per chi sa già che cosa riceverà: la TV annuncia regali sbagliati, poi quello vero. A quel punto bisogna recitare lo stupore davanti al Sorpresometro.':'Per un regalo davvero segreto: indovinata la frase, la TV lo svela.';
+ document.querySelectorAll('.ff').forEach(e=>e.hidden=!ff);document.querySelectorAll('.fv').forEach(e=>e.hidden=ff);
+ $('lg').innerHTML=`<div class="li">${ph(C.gpic,'gift',0,'del regalo')}<div><p>Foto del regalo, se volete.</p>${noph(C.gpic,'gift',0)}</div></div>`;
+ $('lf').innerHTML=C.fakes.map((m,i)=>`<div class="li">${ph(m,'fakes',i,'della finta sorpresa '+(i+1))}<div><input id="fk${i}" data-p="fakes.${i}.text" maxlength="90" aria-label="Finta sorpresa ${i+1}" placeholder="Per esempio: una capra" value="${esc(m.text)}"></div><div>${del('fakes',i)}${noph(m,'fakes',i)}</div></div>`).join('');
+ $('ls').innerHTML=C.styles.map((p,i)=>`<div class="li"><input id="st${i}" data-p="styles.${i}" maxlength="90" aria-label="Stile ${i+1}" value="${esc(p)}">${del('styles',i)}</div>`).join('');
  $('lt2').innerHTML=C.trials.map((p,i)=>`<div class="li"><input id="tr${i}" data-p="trials.${i}" maxlength="140" aria-label="Prova ${i+1}" value="${esc(p)}">${del('trials',i)}</div>`).join('');
  $('lm2').innerHTML=C.memories.map((m,i)=>`<div class="li"><button class="ph" data-a="photo" data-i="${i}" aria-label="${m.pic?'Cambia':'Aggiungi'} la foto del ricordo ${i+1}">${m.pic?`<img data-pic="${esc(m.id)}" alt="">`:'Aggiungi foto'}</button><div><input id="mq${i}" data-p="memories.${i}.q" maxlength="140" aria-label="Domanda del ricordo ${i+1}" placeholder="Domanda, per esempio: in che anno siamo?" value="${esc(m.q)}"><input id="ma${i}" data-p="memories.${i}.a" maxlength="90" aria-label="Risposta del ricordo ${i+1}" placeholder="Risposta" value="${esc(m.a)}"></div><div>${del('memories',i)}${m.pic?`<button data-a="nophoto" data-i="${i}">Togli foto</button>`:''}</div></div>`).join('');fillPics();
  $('lw1').innerHTML=C.wheel1.map((k,i)=>`<select id="wu${i}" data-p="wheel1.${i}" aria-label="Spicchio ${i+1}">${Object.entries(KIND1).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`).join('');
  $('lw').innerHTML=C.wheel.map((k,i)=>`<select id="wk${i}" data-p="wheel.${i}" aria-label="Spicchio ${i+1}">${Object.entries(KIND).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`).join('');
  if(a&&document.activeElement?.id!==a)$(a)?.focus()};
 /* Foto dei ricordi: restano nel browser del conduttore (IndexedDB) e passano alla TV solo quando servono */
+const picOf=({dataset:{l,i}})=>l==='gift'?C.gpic:C[l==='fakes'?l:'memories'][+i],allPics=()=>[...C.memories,...C.fakes,C.gpic];
 let picFor=null,idb=null;const pics=new Map(),okPic=d=>typeof d==='string'&&d.length<4e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
 const dbOpen=()=>idb??=new Promise((ok,ko)=>{const q=indexedDB.open('ruota-foto',1);q.onupgradeneeded=()=>q.result.createObjectStore('foto');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
 const dbDo=async(m,f)=>{const db=await dbOpen();return new Promise((ok,ko)=>{const t=db.transaction('foto',m),q=f(t.objectStore('foto'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ko(t.error)})};
@@ -2832,10 +2906,10 @@ const picSet=async(id,d)=>{pics.set(id,d);try{await dbDo('readwrite',o=>o.put(d,
 const fillPics=()=>document.querySelectorAll('img[data-pic]').forEach(async e=>{if(e.src)return;const id=e.dataset.pic,d=await picGet(id);if(d)e.src=d;else{e.hidden=true;if(conn?.open)conn.send({k:'voglio',id})}});
 const gotPic=d=>{if(!okId(d.id)||!okPic(d.d))return;pics.set(d.id,d.d);document.querySelectorAll('img[data-pic]').forEach(e=>{if(e.dataset.pic===d.id){e.src=d.d;e.hidden=false}})};
 const givePic=async id=>{if(!okId(id))return;const c=conn,d=await picGet(id);if(d&&c?.open)c.send({k:'foto',id,d})};
-let sent=new Set();const sendPics=()=>{if(role!=='tel'||!linkOK||!S)return;for(const m of[S.card?.m,...(S.mems||[]).slice(-2)])if(m?.pic&&!sent.has(m.id)){sent.add(m.id);givePic(m.id)}};
+let sent=new Set();const sendPics=()=>{if(role!=='tel'||!linkOK||!S)return;for(const m of[S.card?.m,...(S.fin?[...(S.fakes||[]).slice(S.fk,S.fk+6),S.gpic]:(S.mems||[]).slice(-2))])if(m?.pic&&!sent.has(m.id)){sent.add(m.id);givePic(m.id)}};
 const shrink=f=>new Promise((ok,ko)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,i.naturalWidth*k|0);c.height=Math.max(1,i.naturalHeight*k|0);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=()=>{URL.revokeObjectURL(u);ko()};i.src=u});
 $('pic').addEventListener('change',async e=>{const f=e.target.files[0],m=picFor;e.target.value='';if(!f||!m)return;$('sv').textContent='Preparo la foto…';try{const d=await shrink(f),id=newId(),ok=await picSet(id,d);m.id=id;m.pic=true;save();lists();if(!ok)$('sv').textContent='Foto non salvata: durerà finché tenete aperta la pagina'}catch{$('sv').textContent='Non riesco a leggere questa foto'}});
-const tidy=async()=>{try{const keep=new Set([...C.memories.map(m=>m.id),...(S?.mems||[]).map(m=>m.id),S?.card?.m?.id]);for(const k of await dbDo('readonly',o=>o.getAllKeys()))if(!keep.has(k))await dbDo('readwrite',o=>o.delete(k))}catch{}};
+const tidy=async()=>{try{const keep=new Set([...allPics(),...(S?.mems||[]),...(S?.fakes||[]),S?.gpic,S?.card?.m].map(m=>m?.id));for(const k of await dbDo('readonly',o=>o.getAllKeys()))if(!keep.has(k))await dbDo('readwrite',o=>o.delete(k))}catch{}};
 /* Abbinamento. La TV apre un canale con un codice; il telefono ci si collega (QR o codice) e manda ogni mossa.
    Comanda il telefono: la TV disegna e conserva l'ultima partita, così un telefono che si ricollega la ritrova. */
 const sess={get(k){try{return sessionStorage.getItem(k)||''}catch{return''}},set(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}};
