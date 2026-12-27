@@ -81,7 +81,7 @@ svg{display:block;max-width:100%}
     <li><h3>Chiamate una lettera</h3>Le consonanti danno i punti dello spicchio per ogni volta che compaiono. Le vocali si scoprono, ma valgono zero.</li>
     <li><h3>Risolvete</h3>Chi dice la frase giusta incassa i suoi punti (almeno 500) e i premi in palio. Se si sbaglia, tocca ai prossimi.</li>
     <li><h3>Gran finale</h3>Chi si festeggia chiama cinque lettere e, con l'aiuto di tutti, scopre la frase finale. Poi si annuncia il regalo.</li>
-  </ul><p style="margin-top:22px"><b>Con un solo protagonista:</b> gira sempre chi si festeggia. Ogni spicchio è una prova, una sfida con un invitato, un ricordo o una frase. Se sbaglia, il punto va agli invitati. Superate tutte le prove, arriva il gran finale.</p><p style="margin-top:26px">Nessun account. Frasi, premi e penitenze restano sul dispositivo di chi conduce. TV e telefono si trovano tramite il servizio gratuito PeerJS, poi si parlano tra loro.</p></div></div>
+  </ul><p style="margin-top:22px"><b>Con un solo protagonista:</b> gira sempre chi si festeggia. Ogni spicchio è una prova, una sfida con un invitato, un ricordo o una frase. Ogni volta che riesce supera una tappa; se sbaglia, tocca a una penitenza o va un punto agli invitati, come avete scelto. Superate tutte le tappe, arriva il gran finale.</p><p style="margin-top:26px">Nessun account. Frasi, premi e penitenze restano sul dispositivo di chi conduce. TV e telefono si trovano tramite il servizio gratuito PeerJS, poi si parlano tra loro.</p></div></div>
 </section>
 <section id="setup" hidden><div class="start">
   <div>
@@ -93,7 +93,7 @@ svg{display:block;max-width:100%}
       <div><b id="lm">Come si gioca?</b><div class="row seg" id="md" role="group" aria-labelledby="lm"></div></div>
       <div class="ms"><b id="lt">Quante squadre?</b><div class="row seg" id="nt" role="group" aria-labelledby="lt"></div></div>
       <div class="names ms" id="names"></div>
-      <div class="mu"><label for="goal"><b>Quante prove da superare?</b></label><select id="goal"></select></div>
+      <div class="mu"><label for="goal"><b>Quante tappe da superare?</b></label><select id="goal"></select></div>
       <div class="ms"><label for="nq"><b>Quante frasi?</b></label><select id="nq"></select></div>
       <p id="warn" role="alert" hidden></p>
       <p id="ese" class="note" hidden></p>
@@ -236,7 +236,7 @@ fieldset{border:0;margin:0;padding:0}
     <div>
     <h2>Penitenze</h2>
     <p>Brevi e mai imbarazzanti: si possono sempre saltare.</p>
-    <p class="mu">Escono quando il protagonista sbaglia, se in <b>Prova fallita</b> scegliete la penitenza.</p>
+    <p class="mu">Escono quando il protagonista sbaglia, se in <b>Se sbaglia</b> scegliete la penitenza.</p>
     <div id="ln"></div><button data-a="add" data-l="pens">Aggiungi una penitenza</button>
     </div>
     <div class="ms">
@@ -251,7 +251,7 @@ fieldset{border:0;margin:0;padding:0}
     <div class="two">
       <label for="f-max" class="ms">Giri di fila per squadra<select id="f-max" data-p="max"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="0">Senza limite</option></select></label>
       <label for="f-sec">Tempo del gran finale<select id="f-sec" data-p="sec"><option value="30">30 secondi</option><option value="60">60 secondi</option><option value="90">90 secondi</option></select></label>
-      <label for="f-sfida" class="mu">Prova fallita<select id="f-sfida" data-p="sfida"><option value="1">Punto (e pegno) agli invitati</option><option value="2">Penitenza, poi si rigira</option><option value="0">Si rigira e basta</option></select></label>
+      <label for="f-sfida" class="mu">Se sbaglia<select id="f-sfida" data-p="sfida"><option value="1">Punto (e pegno) agli invitati</option><option value="2">Penitenza, poi si rigira</option><option value="0">Si rigira e basta</option></select></label>
       <label for="f-turno" class="ms">Tempo per ogni mossa<select id="f-turno" data-p="turno"><option value="0">Senza limite</option><option value="20">20 secondi</option><option value="30">30 secondi</option><option value="45">45 secondi</option></select></label>
       <label for="f-lampi" class="ms">Frasi lampo<select id="f-lampi" data-p="lampi"><option value="0">Nessuna</option><option value="1">Una, a metà partita</option><option value="2">Una sì e una no</option></select></label>
       <label for="f-doppia" class="ms">Ultima frase<select id="f-doppia" data-p="doppia"><option value="1">Punti doppi</option><option value="0">Punti normali</option></select></label>
@@ -2666,7 +2666,7 @@ const okId=i=>typeof i==='string'&&/^[a-z0-9]{4,24}$/i.test(i),newId=()=>'r'+Dat
 const str=(v,m)=>String(v??'').slice(0,m);
 const fixFake=f=>({id:okId(f?.id)?f.id:newId(),text:str(f?.text,90),pic:!!f?.pic});
 const fixC=o=>{const d=copy(DEF);if(!o||typeof o!=='object')return d;for(const k of['title','name','gift','who','wish'])if(k in o)d[k]=str(o[k],120);if(/^La ruota della festa$/.test(d.title))d.title=DEF.title;
- if(o.mode==='uno')d.mode='uno';if(Array.isArray(o.teams))d.teams=d.teams.map((t,i)=>str(o.teams[i]??t,24));for(const[k,a,b]of[['nT',2,4],['nq',1,60],['goal',3,10]])if(+o[k]>=a&&+o[k]<=b)d[k]=Math.round(+o[k]);
+ if(o.mode==='uno')d.mode='uno';if(Array.isArray(o.teams))d.teams=d.teams.map((t,i)=>str(o.teams[i]??t,24));for(const[k,a,b]of[['nT',2,4],['nq',1,60],['goal',3,15]])if(+o[k]>=a&&+o[k]<=b)d[k]=Math.round(+o[k]);
  if(Array.isArray(o.trials))d.trials=o.trials.slice(0,60).map(p=>str(p,140));if('guests'in o)d.guests=str(o.guests,900);if(Array.isArray(o.duels))d.duels=o.duels.slice(0,60).map(p=>str(p,140));for(const[k,v]of[['sfida',['0','1','2']],['lampi',['0','1','2']],['doppia',['0','1']],['vocali',['0','1']],['turno',['0','20','30','45']]])if(v.includes(String(o[k])))d[k]=String(o[k]);
  if(Array.isArray(o.wheel1)&&o.wheel1.length===12&&o.wheel1.join()!==W1OLD)d.wheel1=o.wheel1.map(k=>k in KIND1?String(k):'prova');
  if(Array.isArray(o.memories))d.memories=o.memories.slice(0,40).map(m=>({id:okId(m?.id)?m.id:newId(),q:str(m?.q,140),a:str(m?.a,90),pic:!!m?.pic}));for(const k of['final','finta'])if(o[k])d[k]={clue:str(o[k].clue,70),text:str(o[k].text,60)};
@@ -2724,8 +2724,8 @@ const turn=(el,r)=>el.querySelector('.rot')?.setAttribute('transform',`rotate(${
 
 /* tabellone: ogni parola è un'insegna luminosa */
 const wrap=(t,m)=>{const o=[];let l='';for(const w of t.trim().split(/\s+/)){if(l&&(l+' '+w).length>m){o.push(l);l=w}else l=l?l+' '+w:w}o.push(l);return o};
-const drawSteps=(el,W,H)=>{const g=S.goal,s=Math.min(W/(g+.6),(H-8)/1.72,150),x0=(W-g*s)/2,y=(H-s*1.18)/2,h=s*1.18,st=[...Array(10)].map((_,i)=>pt(i*36,s*(i%2?.13:.31))).join('L');
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prove superate: ${S.done} di ${g}"><g font-family="Lilita One,sans-serif" text-anchor="middle" font-size="${s*.6}"><rect x="${x0-s*.17}" y="${y-s*.17}" width="${g*s+s*.34}" height="${h+s*.34}" rx="${s*.2}" fill="#e2a22a"/><rect x="${x0-s*.03}" y="${y-s*.03}" width="${g*s+s*.06}" height="${h+s*.06}" rx="${s*.1}" fill="#260309"/>${[...Array(g)].map((_,i)=>{const on=i<S.done,x=x0+i*s+s*.04,w=s*.92;return `<g ${on&&i===S.done-1&&fresh==='passo'?'class="new"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${s*.08}" fill="${on?'#fff3dc':'#0b6b70'}"/>${on?`<g transform="translate(${x+w/2} ${y+h/2})"><path d="M${st}Z" fill="#e0264a"/></g>`:`<text x="${x+w/2}" y="${y+h*.68}" fill="#fff3dc" opacity=".75">${i+1}</text>`}</g>`}).join('')}</g></svg>`};
+const drawSteps=(el,W,H)=>{const g=S.goal,R=g>10?Math.ceil(g/(g%5?6:5)):1,q=Math.ceil(g/R),s=Math.min(W/(q+.6),(H-8)/(R*1.24+.48),150),x0=(W-q*s)/2,h=s*1.18,pz=s*1.24,y0=(H-pz*(R-1)-h)/2,st=[...Array(10)].map((_,i)=>pt(i*36,s*(i%2?.13:.31))).join('L');
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tappe superate: ${S.done} di ${g}"><g font-family="Lilita One,sans-serif" text-anchor="middle" font-size="${s*.6}"><rect x="${x0-s*.17}" y="${y0-s*.17}" width="${q*s+s*.34}" height="${pz*(R-1)+h+s*.34}" rx="${s*.2}" fill="#e2a22a"/><rect x="${x0-s*.03}" y="${y0-s*.03}" width="${q*s+s*.06}" height="${pz*(R-1)+h+s*.06}" rx="${s*.1}" fill="#260309"/>${[...Array(g)].map((_,i)=>{const on=i<S.done,x=x0+i%q*s+s*.04,y=y0+(i/q|0)*pz,w=s*.92;return `<g ${on&&i===S.done-1&&fresh==='passo'?'class="new"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${s*.08}" fill="${on?'#fff3dc':'#0b6b70'}"/>${on?`<g transform="translate(${x+w/2} ${y+h/2})"><path d="M${st}Z" fill="#e0264a"/></g>`:`<text x="${x+w/2}" y="${y+h*.68}" fill="#fff3dc" opacity=".75">${i+1}</text>`}</g>`}).join('')}</g></svg>`};
 const drawBoard=()=>{const el=$('board');if(!S||view!=='play')return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;const pz=phr();if(!pz)return drawSteps(el,W,H);const t=pz.text;
  let best={s:0};for(let m=Math.max(...t.trim().split(/\s+/).map(w=>w.length));m<=Math.max(24,t.length);m++){const L=wrap(t,m),s=Math.min(W/(Math.max(...L.map(l=>l.length))+.6),(H-8)/(L.length*1.72),110);if(s>best.s)best={s,L}}
  const{s,L}=best,y0=(H-L.length*1.72*s)/2;let k=0,read='';
@@ -2768,15 +2768,15 @@ const annuncio=()=>{S.card={t:'annuncio'};fx('rullo')};
 const stile=()=>{if(!S.styles.length)S.styles=[...S.allStyles].reverse();S.card={t:'stile',s:S.styles.pop()||'Come viene viene'};fx('pen')};
 const SCUSE=['Scusate, errore della regia.','Ci dicono che era la busta sbagliata.','Un attimo, avevamo letto male.'];
 const drawPen=()=>{if(!S.pens.length)S.pens=shuffle(S.allPens);return S.pens.pop()};
-/* un solo protagonista: ogni prova superata accende una stella, tutte accese portano al finale */
+/* un solo protagonista: ogni prova, frase o ricordo superato è una tappa e accende una stella, tutte accese portano al finale */
 const drawTrial=()=>{if(!S.trials.length)S.trials=shuffle(S.allTrials);return S.trials.pop()||'Il pubblico sceglie una prova'};
 const deve=()=>{S.deve=uno()&&!!S.allPens?.length;return S.sfida?'Punto agli invitati! Si gira ancora.':S.deve?'E ora la penitenza!':'Si gira ancora.'};
 const after=msg=>{S.card=null;S.lampo=null;if(S.task){S.task=null;S.qi++;S.used=[];S.open=false}S.phase='gira';S.msg=msg||'';if(S.done>=S.goal)S.card={t:'meta'};else if(S.deve){const p=drawPen();S.msg='';S.card={t:'pen',p};fx('pen')}S.deve=false};
-const upass=()=>{S.done++;const l=S.goal-S.done,m=l>0?`Prova superata! ${l===1?'Ne manca una':'Ne mancano '+l}.`:'';if(S.task){fx('fan',0,'*');S.open=true;S.card={t:'frase1',ok:true,m}}else{fx('fan',0,'passo');after(m)}};
+const upass=()=>{S.done++;const l=S.goal-S.done,m=l>0?`Tappa superata! ${l===1?'Ne manca una':'Ne mancano '+l}.`:'';if(S.task){fx('fan',0,'*');S.open=true;S.card={t:'frase1',ok:true,m}}else{fx('fan',0,'passo');after(m)}};
 const ufail=()=>{fx('buzz');const m=deve();if(S.sfida)S.inv++;if(S.task){S.open=true;S.card={t:'frase1',ok:false,m}}else after(m)};
 const estrai=(k,all)=>{if(!S[k].length)S[k]=shuffle(S[all]);return S[k].pop()||''},duello=()=>({t:'sfida',p:estrai('duels','allDuels')||'Gli invitati inventano una sfida',v:estrai('guests','allGuests')});
 const landU=w=>{S.spins++;S.msg='';
- if(w==='jolly'){T().jolly++;S.phase='gira';S.msg='Jolly! Vale come una prova superata, quando serve.';return fx('ding',3)}
+ if(w==='jolly'){T().jolly++;S.phase='gira';S.msg='Jolly! Vale come una tappa superata, quando serve.';return fx('ding',3)}
  if(w==='premio'&&S.prizes.length){const p=S.prizes.pop();T().prizes.push(p);S.card={t:'premio1',p};return fx('ding',4)}
  if(w==='ricordo'&&S.mems.length){S.card={t:'ricordo',m:S.mems.pop()};return fx('ding',2)}
  if(w==='frase'&&S.qi<S.q.length){S.task='frase';S.used=[];S.open=false;S.phase='uL';return fx('ding',1)}
@@ -2888,10 +2888,10 @@ const card=c=>{const lst=a=>a.map(esc).join(', ');switch(c.t){
  case'pubblico':return['pen',`<p>${esc(who())}</p><h2>Decide il pubblico!</h2><p>${c.v?`<b>${esc(c.v)}</b> inventa una prova al volo.`:'Gli invitati inventano una prova al volo.'}</p>${crono(c)}<div class="row">${btn('up1','Superata!','go')+btn('uko','Non superata')}</div>`];
  case'sfida':return['sfi',`<p>${esc(who())} contro ${c.v?`<b>${esc(c.v)}</b>`:'un invitato a scelta'}</p><h2>Sfida!</h2><p>${esc(c.p)}</p>${crono(c)}<div class="row">${btn('up1','Sfida vinta!','go')+btn('uko','Sfida persa')+btn('tnew','Un\'altra')}</div>`];
  case'lampo0':return['lam',`<h2>Frase lampo!</h2><p>Le lettere si accendono da sole. Chi sa la risposta la grida!</p><p>${uno()?`${esc(who())} contro tutti gli invitati`:`${LAMPO} punti alla squadra più veloce`}</p><div class="row">${btn('lvia','Via!','go')}</div>`];
- case'jolly1':return['',`<h2>Usare il jolly?</h2><p>La prova vale come superata.</p><div class="row">${btn('uj','Usa il jolly','go')+btn('ukn','No, lo teniamo')}</div>`];
+ case'jolly1':return['',`<h2>Usare il jolly?</h2><p>La tappa vale come superata.</p><div class="row">${btn('uj','Usa il jolly','go')+btn('ukn','No, lo teniamo')}</div>`];
  case'premio1':return['win',`<h2>Premio vinto!</h2><p>${esc(c.p)}</p><p>Si gira ancora.</p><div class="row">${btn('close','Continua','go')}</div>`];
  case'frase1':return[c.ok?'win':'',`<p>${c.ok?'Indovinata!':c.inv?'Indovinata dagli invitati!':'La frase era'}</p><h2>${esc(phr()?.text)}</h2><p>${esc(c.m)}</p><div class="row">${btn('unext','Continua','go')}</div>`];
- case'meta':return['win',`<h2>Tutte le prove superate!</h2><p>${esc(who())}: è il momento del gran finale.</p>${S.inv?`<p>Gli invitati hanno <b>${S.inv===1?'un pegno':S.inv+' pegni'}</b> da riscuotere durante la festa.</p>`:''}${T().prizes.length?`<p>Premi vinti: ${lst(T().prizes)}</p>`:''}<div class="row">${btn('fin','Al gran finale','go')}</div>`];
+ case'meta':return['win',`<h2>Tutte le tappe superate!</h2><p>${esc(who())}: è il momento del gran finale.</p>${S.inv?`<p>Gli invitati hanno <b>${S.inv===1?'un pegno':S.inv+' pegni'}</b> da riscuotere durante la festa.</p>`:''}${T().prizes.length?`<p>Premi vinti: ${lst(T().prizes)}</p>`:''}<div class="row">${btn('fin','Al gran finale','go')}</div>`];
  case'premio':return['win',`<h2>Premio in palio!</h2><p>${esc(c.p)}</p><p>Va a chi risolve questa frase.</p><div class="row">${btn('pr','Chiamate una lettera','go')}</div>`];
  case'jolly':return['',`<h2>Usate il jolly?</h2><p>${esc(c.msg)} Con il jolly il turno resta vostro${c.all?' e non perdete i punti':''}.</p><div class="row">${btn('jy','Usa il jolly','go')+btn('jn','No, lo teniamo')}</div>`];
  case'risolvi':return['',`<h2>Dite la frase ad alta voce</h2><p>${esc(T().name)}, una sola risposta. ${role==='tel'?'Soluzione: <b>'+esc(S.q[S.qi].text)+'</b>':'Decide chi conduce.'}</p><div class="row">${btn('yes','È giusta','go')+btn('no','È sbagliata')+btn('close','Torna indietro')}</div>`];
@@ -2907,9 +2907,9 @@ const card=c=>{const lst=a=>a.map(esc).join(', ');switch(c.t){
  case'stile':return['pen',`<p>${esc(who())}: ${S.take?'si rifà, con più convinzione':'ora serve una reazione sorpresa'}</p><h2>${esc(c.s)}</h2><p>Al via degli invitati, si recita!</p><div class="row">${btn('fme','Accendi il Sorpresometro','go')+btn('fst','Un altro stile')+back()}</div>`];
  case'metro':return['met',`<p>${['Invitati, fatevi sentire!','Punteggio: 2 su 10','Punteggio: 11 su 10'][c.r]||''}</p>${metro(c.r)}<h2>${['Sorpresometro','Non ci ha creduto nessuno','Sorpresometro distrutto!'][c.r]||''}</h2><div class="row">${c.r===0?btn('fvo','Dai il voto','go'):c.r===1?btn('fst','Si rifà','go')+btn('fat','Vai all\'attestato'):btn('fat','Consegna l\'attestato','go')}${back()}</div>`];
  case'attesta':return['att',`<p>Attestato ufficiale di sorpresa</p><h2>${esc(who())}</h2><p>Per avere accolto un regalo già noto a tutti con uno stupore</p><div class="tim"><b>quasi<br>credibile</b></div><p>${esc(S.wish||'Auguri!')}<br><small>${esc(c.d)}</small></p><div class="row">${btn('close','Chiudi','go')+back()}</div>`];
- case'team':{const t=S.teams[c.i];if(uno())return['',`<h2>${S.done} di ${S.goal} prove</h2><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${btn('done','Togli una prova','','data-n="-1"')+btn('done','Aggiungi una prova','','data-n="1"')+btn('jp','+1 jolly')}</div>${S.sfida?`<p>Punti degli invitati: ${S.inv}</p><div class="row">${btn('inv','Togline uno','','data-n="-1"')+btn('inv','Aggiungine uno','','data-n="1"')}</div>`:''}<div class="row">${btn('close','Fatto','go')}</div>`];return['',`<h2>${fmt(t.tot)} punti</h2><p><label for="tn">Nome della squadra</label></p><input id="tn" maxlength="24" value="${esc(t.name)}"><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${[-500,-100,100,500].map(n=>btn('pts',(n>0?'+':'−')+Math.abs(n),'',`data-n="${n}"`)).join('')+btn('jp','+1 jolly')}</div><div class="row">${btn('close','Fatto','go')}</div>`]}
+ case'team':{const t=S.teams[c.i];if(uno())return['',`<h2>${S.done} di ${S.goal} tappe</h2><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${btn('done','Togli una tappa','','data-n="-1"')+btn('done','Aggiungi una tappa','','data-n="1"')+btn('jp','+1 jolly')}</div>${S.sfida?`<p>Punti degli invitati: ${S.inv}</p><div class="row">${btn('inv','Togline uno','','data-n="-1"')+btn('inv','Aggiungine uno','','data-n="1"')}</div>`:''}<div class="row">${btn('close','Fatto','go')}</div>`];return['',`<h2>${fmt(t.tot)} punti</h2><p><label for="tn">Nome della squadra</label></p><input id="tn" maxlength="24" value="${esc(t.name)}"><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${[-500,-100,100,500].map(n=>btn('pts',(n>0?'+':'−')+Math.abs(n),'',`data-n="${n}"`)).join('')+btn('jp','+1 jolly')}</div><div class="row">${btn('close','Fatto','go')}</div>`]}
  case'chiudi':return['',`<h2>Chiudere la partita?</h2><p>Punti e premi vinti si azzerano. Frasi e premi preparati restano.</p><div class="row">${btn('quit','Chiudi la partita','go')+btn('close','Continua a giocare')}</div>`];
- case'menu':return['',`<h2>Regia</h2><p>${uno()?'Per correggere le prove superate, toccate il nome in basso.':'Per correggere punti o nomi, toccate una squadra in basso.'}</p><div class="row">${(S.fin?'':uno()?btn('rank','Vai al finale'):(S.phase==='lampo'?'':btn('pass','Passa il turno'))+btn('reveal','Svela la frase e vai avanti')+btn('rank','Vai al finale')+(S.teams.length<4?btn('addt','Aggiungi una squadra'):''))+btn('snd',S.mute?'Attiva i suoni':'Togli i suoni')+(role==='solo'?btn('full','Schermo intero'):btn('altra','Collega un\'altra TV')+btn('role','Cambia dispositivo'))+btn('zero','Ricomincia da capo')+btn('ask','Chiudi la partita')}</div><div class="row">${btn('close','Torna al gioco','go')}</div>`]}return['','']};
+ case'menu':return['',`<h2>Regia</h2><p>${uno()?'Per correggere le tappe superate, toccate il nome in basso.':'Per correggere punti o nomi, toccate una squadra in basso.'}</p><div class="row">${(S.fin?'':uno()?btn('rank','Vai al finale'):(S.phase==='lampo'?'':btn('pass','Passa il turno'))+btn('reveal','Svela la frase e vai avanti')+btn('rank','Vai al finale')+(S.teams.length<4?btn('addt','Aggiungi una squadra'):''))+btn('snd',S.mute?'Attiva i suoni':'Togli i suoni')+(role==='solo'?btn('full','Schermo intero'):btn('altra','Collega un\'altra TV')+btn('role','Cambia dispositivo'))+btn('zero','Ricomincia da capo')+btn('ask','Chiudi la partita')}</div><div class="row">${btn('close','Torna al gioco','go')}</div>`]}return['','']};
 
 const esempi=()=>{const n=C.phrases.filter(phraseOK).slice(0,C.mode==='uno'?99:C.nq).filter(p=>DEF.phrases.some(q=>q.text===p.text)).length,m=C.memories.filter(x=>DEF.memories.some(q=>q.q===x.q&&q.a===x.a)).length;
  return[n?(n===1?'una frase':n+' frasi'):'',m?(m===1?'un ricordo':m+' ricordi'):'',C.gift===DEF.gift?'il regalo':''].filter(Boolean)};
@@ -2925,11 +2925,11 @@ const render=()=>{for(const v of['home','setup','wait','play','prep'])$(v).hidde
   $('md').innerHTML=seg('md','squadre','A squadre',!u)+seg('md','uno','Un solo protagonista',u);modi();
   $('nt').innerHTML=[2,3,4].map(n=>seg('nt',n,n,n===C.nT)).join('');
   $('names').innerHTML=C.teams.slice(0,C.nT).map((n,i)=>`<input id="n${i}" data-n="${i}" maxlength="24" aria-label="Nome squadra ${i+1}" placeholder="${COL[i][2]}" style="--c:${COL[i][0]}" value="${esc(n)}">`).join('');
-  $('goal').innerHTML=[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===C.goal?'selected':''}>${n} prove, circa ${n*4} minuti</option>`).join('');
+  $('goal').innerHTML=[3,4,5,6,7,8,9,10,12,15].map(n=>`<option value="${n}" ${n===C.goal?'selected':''}>${n} tappe, circa ${n*4} minuti</option>`).join('');
   const m=C.phrases.filter(phraseOK).length;$('nq').innerHTML=[...Array(m)].map((_,i)=>`<option value="${i+1}" ${i+1===Math.min(C.nq,m)?'selected':''}>${i+1}${i===0?' frase':' frasi'}, circa ${(i+1)*6} minuti</option>`).join('');$('warn').hidden=true;const e=esempi();$('ese').hidden=!e.length;$('ese').innerHTML=e.length?`<b>Ci sono ancora gli esempi:</b> ${e.join(', ')}. Cambiateli in "Prepara frasi e premi".`:''}
  if(view==='play'&&S){const f=S.fin,key=S.wheel.join()+molt();if(key!==whKey){$('wh').innerHTML=wheelSVG(S.wheel,molt());whKey=key}$('wh').classList.toggle('fast',spinning);if(!spinning)turn($('wh'),S.rot);
   const nf=S.fx&&S.fx.id!==lastFx&&!spinning;fresh=nf?S.fx.f:null;
-  const u=uno(),pz=phr();$('clue').textContent=pz?pz.clue:`Prove superate: ${S.done} di ${S.goal}`;$('count').textContent=f?'Gran finale':u?(S.task==='lampo'?'Frase lampo':S.task?'Frase da indovinare':''):`Frase ${S.qi+1} di ${S.q.length}${S.q[S.qi].l?', lampo':molt()>1?', punti doppi':''}`;$('sol').hidden=!pz;$('abc').hidden=!pz||role==='tel'&&(S.phase==='lampo'||S.phase==='svela'||S.phase==='fine');$('undo').disabled=!hist.length||spinning;
+  const u=uno(),pz=phr();$('clue').textContent=pz?pz.clue:`Tappe superate: ${S.done} di ${S.goal}`;$('count').textContent=f?'Gran finale':u?(S.task==='lampo'?'Frase lampo':S.task?'Frase da indovinare':''):`Frase ${S.qi+1} di ${S.q.length}${S.q[S.qi].l?', lampo':molt()>1?', punti doppi':''}`;$('sol').hidden=!pz;$('abc').hidden=!pz||role==='tel'&&(S.phase==='lampo'||S.phase==='svela'||S.phase==='fine');$('undo').disabled=!hist.length||spinning;
   drawBoard();
   if(pz){const t=pz.text;$('sol').innerHTML=`Soluzione, solo per voi<b>${[...t].map(c=>!isL(c)||S.open||S.used.includes(norm(c))?esc(c):`<i>${esc(c)}</i>`).join('')}</b>`}
   if(role!=='tv'&&S.turno){const k=!u&&!f&&!spinning&&!S.card&&['gira','lettera','scelta'].includes(S.phase)&&!S.open?[S.qi,S.cur,S.phase,S.used.length,S.spins].join():'';if(k!==S.tkey){S.tkey=k;S.tend=k?Date.now()+S.turno*1000:0}}
