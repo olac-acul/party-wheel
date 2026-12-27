@@ -212,7 +212,7 @@ fieldset{border:0;margin:0;padding:0}
       <p>La TV le annuncia come se fossero il regalo. Quale annunciare, e quando svelare quello vero, lo scegliete al momento dal telefono. Con una foto fanno più ridere.</p>
       <div id="lf"></div><button data-a="add" data-l="fakes">Aggiungi una finta sorpresa</button>
       <h3>Come recitare la sorpresa</h3>
-      <p>Il gioco ne estrae uno a caso.</p>
+      <p>Escono in quest'ordine, uno per ogni giro del Sorpresometro.</p>
       <div id="ls"></div><button data-a="add" data-l="styles">Aggiungi uno stile</button></div>
     <h2>Frasi da indovinare</h2>
     <p>Si giocano in quest'ordine: mettete le più facili all'inizio. Massimo 60 caratteri.</p>
@@ -2765,7 +2765,7 @@ const finale=()=>{S.card=null;S.fin=true;S.used=[];S.msg='';S.end=0;S.over=false
 const gift=()=>{S.open=true;S.end=0;if(S.fine==='finta'){S.phase='svela';if(!phraseOK(S.final))return annuncio();return fx('fan',0,'*')}S.phase='fine';S.card={t:'regalo',m:S.gpic};fx('fan',0,'*')};
 /* finta sorpresa: annunci sbagliati, regalo vero, recita, Sorpresometro (truccato: il primo voto è sempre pessimo), attestato */
 const annuncio=()=>{S.card={t:'annuncio'};fx('rullo')};
-const stile=()=>{if(!S.styles.length)S.styles=shuffle(S.allStyles);S.card={t:'stile',s:S.styles.pop()||'Come viene viene'};fx('pen')};
+const stile=()=>{if(!S.styles.length)S.styles=[...S.allStyles].reverse();S.card={t:'stile',s:S.styles.pop()||'Come viene viene'};fx('pen')};
 const SCUSE=['Scusate, errore della regia.','Ci dicono che era la busta sbagliata.','Un attimo, avevamo letto male.'];
 const drawPen=()=>{if(!S.pens.length)S.pens=shuffle(S.allPens);return S.pens.pop()};
 /* un solo protagonista: ogni prova superata accende una stella, tutte accese portano al finale */
@@ -2804,7 +2804,7 @@ const call=l=>{if(!canCall(l)||S.used.includes(l))return;push();const paga=!S.fi
 const start=()=>{const u=C.mode==='uno',all=C.phrases.filter(phraseOK),q=u?all:all.slice(0,C.nq);if(!u&&!q.length){$('warn').textContent='Serve almeno una frase: aggiungila in "Prepara frasi e premi".';$('warn').hidden=false;return}
  const pens=C.pens.filter(p=>p.text.trim()),tr=C.trials.filter(p=>p.trim()),mk=name=>({name,tot:0,round:0,jolly:0,prizes:[]}),w=C.who.trim()||'Il festeggiato';hist=[];
  S={mode:C.mode,title:C.title.trim(),name:C.name.trim(),who:w,wish:C.wish.trim()||'Auguri!',goal:C.goal,done:0,task:null,mute:false,spin:null,fx:null,teams:u?[mk(C.name.trim()||w)]:C.teams.slice(0,C.nT).map((n,i)=>mk(n.trim()||COL[i][2])),cur:0,q:copy(q).map((p,i,a)=>({...p,l:!u&&i>0&&i<a.length-1&&(C.lampi==='2'?i%2===1:C.lampi==='1'&&i===a.length>>1)})),qi:0,inv:0,sfida:C.sfida==='1',doppia:C.doppia==='1',vocali:C.vocali==='1',turno:+C.turno,tend:0,lampo:null,allDuels:C.duels.filter(p=>p.trim()),duels:[],allGuests:C.guests.split(/[,;\n]/).map(x=>x.trim().slice(0,30)).filter(Boolean),guests:[],used:[],open:false,phase:'sigla',sig:Date.now(),val:0,spins:0,max:u?0:+C.max,sec:+C.sec,pot:[],prizes:shuffle(C.prizes.filter(p=>p.trim())),
-  mems:shuffle(copy(C.memories.filter(m=>m.q.trim()||m.pic))),allTrials:tr,trials:shuffle(tr),allPens:u&&C.sfida!=='2'?[]:copy(pens),pens:u&&C.sfida!=='2'?[]:shuffle(pens),wheel:[...(u?C.wheel1:C.wheel)],final:copy(C.fine==='finta'?C.finta:C.final),gift:C.gift.trim(),gpic:copy(C.gpic),fine:C.fine,fakes:copy(C.fakes.filter(f=>f.text.trim()||f.pic)),fk:0,take:0,allStyles:C.styles.filter(p=>p.trim()),styles:shuffle(C.styles.filter(p=>p.trim())),rot:0,msg:'',card:null,fin:false,end:0};
+  mems:shuffle(copy(C.memories.filter(m=>m.q.trim()||m.pic))),allTrials:tr,trials:shuffle(tr),allPens:u&&C.sfida!=='2'?[]:copy(pens),pens:u&&C.sfida!=='2'?[]:shuffle(pens),wheel:[...(u?C.wheel1:C.wheel)],final:copy(C.fine==='finta'?C.finta:C.final),gift:C.gift.trim(),gpic:copy(C.gpic),fine:C.fine,fakes:copy(C.fakes.filter(f=>f.text.trim()||f.pic)),fk:0,take:0,allStyles:C.styles.filter(p=>p.trim()),styles:C.styles.filter(p=>p.trim()).reverse(),rot:0,msg:'',card:null,fin:false,end:0};
  const me=S.sig;go('play');sendPics();setTimeout(()=>{if(S?.sig===me&&S.phase==='sigla')A.via1()},siglaSec(S.teams.length)*1000+(role==='tel'?400:0))};
 
 /* azioni */
