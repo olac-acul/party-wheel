@@ -71,6 +71,7 @@ svg{display:block;max-width:100%}
         <button data-a="tv"><svg viewBox="0 0 64 52" aria-hidden="true"><rect x="2" y="2" width="60" height="38" rx="5" fill="#ffd35c"/><rect x="6" y="6" width="52" height="30" rx="2" fill="#dc2340"/><path d="M6 36L58 6V36Z" fill="#8e1038"/><path d="M20 50h24M32 40v10" stroke="#ffd35c" stroke-width="5" stroke-linecap="round"/></svg><span><b>Schermo TV</b>Sul computer collegato alla TV</span></button>
         <button data-a="tel" class="t1"><svg viewBox="0 0 64 52" aria-hidden="true"><rect x="18" y="0" width="28" height="52" rx="6" fill="#ffd35c"/><rect x="21" y="5" width="22" height="40" rx="2" fill="#0b6b70"/><path d="M21 45L43 5V45Z" fill="#14949a"/><circle cx="32" cy="25" r="6" fill="#dc2340"/></svg><span><b>Telefono del conduttore</b>Prepara, gira la ruota e vede le soluzioni</span></button>
         <button data-a="solo" class="plain">Gioca con un solo schermo</button>
+        <button data-a="zero" class="plain">Ricomincia da capo</button>
       </div>
     </div>
     <div class="pic wh0"></div>
@@ -87,6 +88,7 @@ svg{display:block;max-width:100%}
     <h1 class="ttl">Party Wheel</h1>
     <div class="set">
       <p class="link" id="link" role="status"></p>
+      <div class="row" id="lk2"><button data-a="altra" id="altra">Collega un'altra TV</button><button data-a="torna" id="torna">Torna alla partita</button></div>
       <form id="pair"><label for="code"><b>Codice che vedete sulla TV</b></label><div class="row"><input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Per esempio K7M2QX"><button class="go">Collega</button></div></form>
       <div><b id="lm">Come si gioca?</b><div class="row seg" id="md" role="group" aria-labelledby="lm"></div></div>
       <div class="ms"><b id="lt">Quante squadre?</b><div class="row seg" id="nt" role="group" aria-labelledby="lt"></div></div>
@@ -95,12 +97,12 @@ svg{display:block;max-width:100%}
       <div class="ms"><label for="nq"><b>Quante frasi?</b></label><select id="nq"></select></div>
       <p id="warn" role="alert" hidden></p>
       <p id="ese" class="note" hidden></p>
-      <div class="row"><button class="go" data-a="start">Inizia la partita</button><button data-a="prep">Prepara frasi e premi</button><button data-a="role">Cambia dispositivo</button></div>
+      <div class="row"><button class="go" data-a="start">Inizia la partita</button><button data-a="prep">Prepara frasi e premi</button><button data-a="role">Cambia dispositivo</button><button data-a="zero">Ricomincia da capo</button></div>
     </div>
   </div><div class="pic wh0"></div></div>
 </section>
 <section id="wait" hidden><div class="start">
-  <div><h1 class="ttl">Party Wheel</h1><p id="wtxt">Chi conduce inquadra il QR con il telefono. In alternativa apre questa pagina, tocca <b>Telefono del conduttore</b> e scrive il codice:</p><p class="big" id="wcode"></p><p class="link" id="wlink" role="status"></p><div class="row"><button class="go" data-a="full">Schermo intero</button><button data-a="free" id="free">Usa un altro telefono</button><button data-a="role">Cambia dispositivo</button></div></div>
+  <div><h1 class="ttl">Party Wheel</h1><p id="wtxt">Chi conduce inquadra il QR con il telefono. In alternativa apre questa pagina, tocca <b>Telefono del conduttore</b> e scrive il codice:</p><p class="big" id="wcode"></p><p class="link" id="wlink" role="status"></p><div class="row"><button class="go" data-a="full">Schermo intero</button><button data-a="free" id="free">Usa un altro telefono</button><button data-a="role">Cambia dispositivo</button><button data-a="zero">Ricomincia da capo</button></div></div>
   <div class="pic"><div id="wqr" class="qr"></div><div class="wh0" id="wwh"></div></div></div>
 </section>
 
@@ -272,6 +274,7 @@ dialog.foto img{display:block;max-width:100%;max-height:52vh;margin:0 auto 16px;
 dialog.reg img{display:block;max-width:100%;max-height:40vh;margin:0 auto 14px;border:8px solid #fff;border-bottom-width:22px;border-radius:4px;background:#fff;rotate:-1.2deg}.tel dialog.reg img{max-height:26vh}
 dialog.reg:has(img){width:min(1040px,calc(100vw - 32px))}dialog.reg:has(img) h2{font-size:clamp(26px,3.2vw,48px)}
 dialog.ann{background:var(--night)}dialog.ann h2{color:var(--lemon);font-size:clamp(40px,7vw,104px)}.pun i{font-style:normal;animation:lamp 1.2s steps(1) infinite}.pun i+i{animation-delay:.2s}.pun i+i+i{animation-delay:.4s}
+.zz{display:grid;gap:8px}.zz small{font-size:16px;margin-bottom:10px}.tv #zero{display:none}.tv #zero[open]{display:block}
 .sc{display:grid;gap:8px}.sc button{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 12px;line-height:1.25}.sc img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
 dialog .pr{background:var(--lemon);color:var(--dark);border-radius:12px;padding:8px 14px}
 dialog.met{background:var(--night)}dialog.met h2{color:var(--lemon)}.mt{width:min(100%,86vh);margin:0 auto 14px}
@@ -313,6 +316,10 @@ dialog.ko{background:#260309;animation:trema .12s 6 linear}dialog.ko h2{color:va
 <section id="sigla" hidden aria-label="Sigla iniziale"></section>
 <div id="lost" hidden role="status"></div>
 <dialog id="dlg"></dialog>
+<dialog id="zero"><h2>Ricomincia da capo</h2>
+  <p id="zt"></p>
+  <div class="zz"><button class="go" data-a="zpart">Nuova partita e nuovo collegamento</button><small>Frasi, foto, nomi e regalo restano.</small>
+  <button data-a="ztut" id="ztut"></button><small id="zs"></small><button data-a="zno">Annulla</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button data-a="restore">Annulla</button></div>
 
 <!-- PeerJS 1.5.4 (MIT) e qrcode-generator 1.4.4 (MIT); caratteri Lilita One e Outfit (OFL) -->
@@ -2826,6 +2833,10 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
  lsi(){push();const i=S.lampo.chi;S.lampo.chi=null;if(!uno()){S.cur=i;const g=LAMPO,t=T();t.tot+=g;t.prizes.push(...S.pot);S.card={t:'ok',i,g,pr:S.pot};S.pot=[];S.open=true;fx('fan',0,'*')}else if(i===0)upass();else{if(S.sfida)S.inv++;S.open=true;S.card={t:'frase1',ok:false,inv:true,m:S.sfida?'Punto agli invitati! Si gira ancora.':'Si gira ancora.'};fx('fan',0,'*')}render()},
  tm(e){const n=+e.dataset.n;if(n){S.card.ts=n;S.card.te=Date.now()+n*1000}else{delete S.card.te;delete S.card.ts}render()},
  inv(e){push();S.inv=Math.max(0,S.inv+ +e.dataset.n);render()},
+ altra(){if(S?.card&&LOCAL.includes(S.card.t))S.card=null;store.set('ruota-tv',null);sess.set('ruota-mio','1');shut();code='';why='';go('setup');$('code').value='';$('code').focus()},
+ torna(){if(S)go('play')},
+ zero(){if(location.hash==='#nuovo')try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(S?.card&&LOCAL.includes(S.card.t)){S.card=null;render()}zsi=false;zmostra();$('zero').showModal()},zno(){$('zero').close()},
+ zpart(){azzera(false)},ztut(){if(!zsi){zsi=true;return zmostra()}azzera(true)},
  vai(e){titoli()[+e.dataset.i]?.scrollIntoView({behavior:calm?'auto':'smooth'})},
  gran(){push();annuncio();render()},
  fsv(e){push();const[f]=S.fakes.splice(+e.dataset.i||S.fk,1);if(!f)return A.fve();S.fakes.splice(S.fk++,0,f);S.card={t:'falso',m:f};fx('finto');render()},
@@ -2851,6 +2862,12 @@ const A={start,via1(){if(S?.phase!=='sigla')return;S.phase='gira';fx('fan');rend
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b);const l=e.target.closest('[data-k]');if(l)call(l.dataset.k)});
 document.addEventListener('keydown',e=>{if(view!=='play'||role==='tv'||$('dlg').open||e.ctrlKey||e.metaKey||e.altKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();spin()}else if(/^[a-z]$/i.test(e.key))call(e.key.toUpperCase())});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();if(['menu','team','chiudi','risolvi'].includes(S?.card?.t))A.close()});
+
+/* ripartire da capo: collegamento e partita, oppure anche tutti i contenuti */
+let zsi=false;const zmostra=()=>{$('zt').textContent=role==='tv'?'Su questo schermo: la partita si chiude e compare un codice nuovo.':'Su questo dispositivo: la partita in corso si chiude e il collegamento con la TV si dimentica.';$('ztut').textContent=zsi?'Sì, cancella tutto per sempre':'Cancella anche frasi, foto e nomi';$('zs').textContent=zsi?'Non si può annullare. Se vi servono ancora, scaricate prima la copia di sicurezza.':'Si torna agli esempi iniziali.'};
+const azzera=async tutto=>{$('zero').close();shut();if(tutto){C=copy(DEF);store.set('ruota-config',null);pics.clear();try{await dbDo('readwrite',o=>o.clear())}catch{}}
+ for(const k of['ruota-partita','ruota-tv'])store.set(k,null);for(const k of['ruota-codice','ruota-boss'])sess.set(k,'');
+ S=null;hist=[];n=0;code=boss='';queue=undefined;going=false;spinning=false;sent=new Set();if(role==='tel')sess.set('ruota-mio','1');setRole(role)};
 
 /* carte */
 const btn=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}" ${x}>${t}</button>`;
@@ -2886,7 +2903,7 @@ const card=c=>{const lst=a=>a.map(esc).join(', ');switch(c.t){
  case'attesta':return['att',`<p>Attestato ufficiale di sorpresa</p><h2>${esc(who())}</h2><p>Per avere accolto un regalo già noto a tutti con uno stupore</p><div class="tim"><b>quasi<br>credibile</b></div><p>${esc(S.wish||'Auguri!')}<br><small>${esc(c.d)}</small></p><div class="row">${btn('close','Chiudi','go')+back()}</div>`];
  case'team':{const t=S.teams[c.i];if(uno())return['',`<h2>${S.done} di ${S.goal} prove</h2><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${btn('done','Togli una prova','','data-n="-1"')+btn('done','Aggiungi una prova','','data-n="1"')+btn('jp','+1 jolly')}</div>${S.sfida?`<p>Punti degli invitati: ${S.inv}</p><div class="row">${btn('inv','Togline uno','','data-n="-1"')+btn('inv','Aggiungine uno','','data-n="1"')}</div>`:''}<div class="row">${btn('close','Fatto','go')}</div>`];return['',`<h2>${fmt(t.tot)} punti</h2><p><label for="tn">Nome della squadra</label></p><input id="tn" maxlength="24" value="${esc(t.name)}"><p>${t.jolly} jolly. ${t.prizes.length?'Premi: '+lst(t.prizes):'Ancora nessun premio.'}</p><div class="row">${[-500,-100,100,500].map(n=>btn('pts',(n>0?'+':'−')+Math.abs(n),'',`data-n="${n}"`)).join('')+btn('jp','+1 jolly')}</div><div class="row">${btn('close','Fatto','go')}</div>`]}
  case'chiudi':return['',`<h2>Chiudere la partita?</h2><p>Punti e premi vinti si azzerano. Frasi e premi preparati restano.</p><div class="row">${btn('quit','Chiudi la partita','go')+btn('close','Continua a giocare')}</div>`];
- case'menu':return['',`<h2>Regia</h2><p>${uno()?'Per correggere le prove superate, toccate il nome in basso.':'Per correggere punti o nomi, toccate una squadra in basso.'}</p><div class="row">${(S.fin?'':uno()?btn('rank','Vai al finale'):(S.phase==='lampo'?'':btn('pass','Passa il turno'))+btn('reveal','Svela la frase e vai avanti')+btn('rank','Vai al finale')+(S.teams.length<4?btn('addt','Aggiungi una squadra'):''))+btn('snd',S.mute?'Attiva i suoni':'Togli i suoni')+(role==='solo'?btn('full','Schermo intero'):btn('role','Cambia dispositivo'))+btn('ask','Chiudi la partita')}</div><div class="row">${btn('close','Torna al gioco','go')}</div>`]}return['','']};
+ case'menu':return['',`<h2>Regia</h2><p>${uno()?'Per correggere le prove superate, toccate il nome in basso.':'Per correggere punti o nomi, toccate una squadra in basso.'}</p><div class="row">${(S.fin?'':uno()?btn('rank','Vai al finale'):(S.phase==='lampo'?'':btn('pass','Passa il turno'))+btn('reveal','Svela la frase e vai avanti')+btn('rank','Vai al finale')+(S.teams.length<4?btn('addt','Aggiungi una squadra'):''))+btn('snd',S.mute?'Attiva i suoni':'Togli i suoni')+(role==='solo'?btn('full','Schermo intero'):btn('altra','Collega un\'altra TV')+btn('role','Cambia dispositivo'))+btn('zero','Ricomincia da capo')+btn('ask','Chiudi la partita')}</div><div class="row">${btn('close','Torna al gioco','go')}</div>`]}return['','']};
 
 const esempi=()=>{const n=C.phrases.filter(phraseOK).slice(0,C.mode==='uno'?99:C.nq).filter(p=>DEF.phrases.some(q=>q.text===p.text)).length,m=C.memories.filter(x=>DEF.memories.some(q=>q.q===x.q&&q.a===x.a)).length;
  return[n?(n===1?'una frase':n+' frasi'):'',m?(m===1?'un ricordo':m+' ricordi'):'',C.gift===DEF.gift?'il regalo':''].filter(Boolean)};
@@ -3001,21 +3018,21 @@ const telUp=()=>{shut();showLink();if(!code||role!=='tel')return;const p=peer=ne
   c.on('data',d=>{if(p!==peer||!d)return;rx=Date.now();
    if(d.k==='no'){why='Quella TV è già guidata da un altro telefono. Sulla TV scegliete "Usa un altro telefono".';code='';shut();return showLink()}
    if(d.k==='foto')gotPic(d);if(d.k==='voglio')givePic(d.id);
-   if(d.k==='ciao'){sent=new Set();clearTimeout(again);linkOK=true;why='';store.set('ruota-tv',code);const s=clean(d.s);if(s&&+d.n>n&&!spinning){n=+d.n;S=s;hist=[];lastJ=JSON.stringify(strip());store.set('ruota-partita',{n,s});resume();if(view!=='prep')go('play')}tell();showLink()}});
+   if(d.k==='ciao'){sent=new Set();clearTimeout(again);linkOK=true;why='';store.set('ruota-tv',code);const s=clean(d.s);if(sess.get('ruota-mio')){sess.set('ruota-mio','');n=Math.max(n,+d.n||0)+1;lastJ=JSON.stringify(strip());store.set('ruota-partita',{n,s:strip()});if(S&&view==='setup')go('play')}else if(s&&+d.n>n&&!spinning){n=+d.n;S=s;hist=[];lastJ=JSON.stringify(strip());store.set('ruota-partita',{n,s});resume();if(view!=='prep')go('play')}tell();showLink()}});
   c.on('close',()=>{if(p!==peer)return;linkOK=false;showLink();retry(1500)})});
  p.on('disconnected',()=>{if(p===peer&&!linkOK)retry(3000)});
  p.on('error',e=>{if(p!==peer)return;why=e.type==='peer-unavailable'?`Non trovo la TV con il codice ${code}. Controllate che la pagina sia aperta sulla TV: riprovo da solo.`:e.type==='browser-incompatible'?'Questo browser non permette il collegamento. Provate Chrome o Safari aggiornati.':linkOK?'':'Collegamento non riuscito. Controllate Internet e usate lo stesso Wi-Fi: riprovo da solo.';showLink();if(!linkOK)retry(3500)})};
 setInterval(()=>{const old=Date.now()-rx;if(role==='tel'&&linkOK){if(old>9000){linkOK=false;telUp()}else if(conn?.open)conn.send({k:'ping'})}if(role==='tv'&&linkOK&&old>8000){linkOK=false;showLink()}},2500);
 const follow=s=>{if(going){queue=s;return}const start=!S;S=s;if(start)lastFx=s?.fx?.id||0;view=s?'play':'wait';
- if(s?.spin&&s.spin.id!==lastSpin){lastSpin=s.spin.id;going=spinning=true;queue=undefined;render();anim(+s.spin.from,+s.spin.to,()=>{going=false;S.rot=s.spin.to%360;if(queue!==undefined){const q=queue;queue=undefined;follow(q)}})}else{spinning=!!s?.spin;render()}};
+ if(s?.spin&&s.spin.id!==lastSpin){lastSpin=s.spin.id;going=spinning=true;queue=undefined;render();anim(+s.spin.from,+s.spin.to,()=>{going=false;if(!S)return;S.rot=s.spin.to%360;if(queue!==undefined){const q=queue;queue=undefined;follow(q)}})}else{spinning=!!s?.spin;render()}};
 const qrSVG=()=>{const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#tv-'+code);q.make();return q.createSvgTag({cellSize:6,margin:18,scalable:true})};
 let qrK='';const B=$('lost');
 const showLink=()=>{const L=$('link'),W=$('wlink'),tel=role==='tel';
- L.hidden=$('pair').hidden=!tel;if(tel){$('pair').hidden=linkOK;L.classList.toggle('ok',linkOK);L.textContent=linkOK?'TV collegata':why||(code?`Mi collego alla TV ${code}…`:'TV non collegata: inquadrate il QR o scrivete il codice.')}
+ L.hidden=$('pair').hidden=!tel;$('altra').hidden=!tel||!linkOK&&!code;$('torna').hidden=!S||role==='tv';$('lk2').hidden=$('altra').hidden&&$('torna').hidden;if(tel){$('pair').hidden=linkOK;L.classList.toggle('ok',linkOK);L.textContent=linkOK?'TV collegata':why||(code?`Mi collego alla TV ${code}…`:'TV non collegata: inquadrate il QR o scrivete il codice.')}
  if(role==='tv'){W.classList.toggle('ok',linkOK);W.textContent=linkOK?'Telefono collegato: la partita parte da lì.':why||(!srv?'Preparo il collegamento… Serve Internet.':boss?'Telefono scollegato: riaprite la pagina sul telefono.':'In attesa del telefono…');
   if(qrK!==code){qrK=code;$('wqr').innerHTML=qrSVG()}$('wcode').textContent=code;for(const i of['wqr','wtxt','wcode'])$(i).hidden=linkOK;$('wwh').hidden=!linkOK;$('free').hidden=!boss}
  const lost=role==='tv'&&view==='play'&&!linkOK;if(lost)($('dlg').open?$('dlg'):document.body).append(B);if(lost&&B.hidden)B.innerHTML=`<b>Telefono scollegato</b>${qrSVG()}<span>Riaprite la pagina sul telefono, o inquadrate il QR. Codice ${esc(code)}</span>${btn('free','Usa un altro telefono')}`;B.hidden=!lost;
- let o=$('off');if(tel&&view==='play'&&!linkOK){if(!o){o=document.createElement('p');o.id='off';document.querySelector('.stage').prepend(o)}o.textContent=why||'TV scollegata: riprovo. Le mosse non si perdono.'}else o?.remove()};
+ let o=$('off');if(tel&&view==='play'&&!linkOK){if(!o){o=document.createElement('p');o.id='off';document.querySelector('.stage').prepend(o)}o.innerHTML=`${esc(why||'TV scollegata: riprovo. Le mosse non si perdono.')} ${btn('altra','Collega un\'altra TV')}`}else o?.remove()};
 $('pair').addEventListener('submit',e=>{e.preventDefault();const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){why='Il codice ha sei caratteri tra lettere e numeri.';return showLink()}why='';code=c;telUp()});
 /* salvataggio dei testi in questo browser */
 const save=()=>{$('sv').textContent=store.set('ruota-config',C)?'Salvato':'Non salvato: il browser blocca la memoria';tell()};
@@ -3027,9 +3044,9 @@ document.addEventListener('click',wake);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;wake();if(role==='tel'&&code&&Date.now()-rx>5000)telUp()});
 /* avvio */
 const fromQR=()=>{const c=hash();if(!c)return false;store.set('ruota-tv',c);try{history.replaceState(null,'',location.pathname+location.search)}catch{}setRole('tel');return true};
-addEventListener('hashchange',fromQR);
+addEventListener('hashchange',()=>{if(location.hash==='#nuovo')A.zero();else fromQR()});
 if(!fromQR()){const x=sess.get('ruota-ruolo');setRole(['tv','tel','solo'].includes(x)?x:null)}
-if(role!=='tv')tidy();
+if(role!=='tv')tidy();if(location.hash==='#nuovo')A.zero();
 document.fonts?.ready.then(drawBoard);
 }
 </script>
