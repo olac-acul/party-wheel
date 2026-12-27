@@ -2992,7 +2992,36 @@ const PO=globalThis.RUOTA_PEER||{};
 let io=store.get('ruota-io');if(typeof io!=='string'){io=rnd(12);store.set('ruota-io',io)}
 let n=0,lastJ='',queue,going=false,lastSpin=0,tvT='',peer=null,conn=null,code='',boss='',linkOK=false,srv=false,why='',rx=0,again=0,tries=0;
 const LOCAL=['menu','team','chiudi'],strip=()=>{const d=copy(S);if(d&&LOCAL.includes(d.card?.t))d.card=null;return d};
-const shut=()=>{clearTimeout(again);const p=peer;peer=conn=null;linkOK=srv=false;try{p?.destroy()}catch{}};
+/* via di riserva: se la rete non lascia parlare TV e telefono, i messaggi passano cifrati da un servizio MQTT pubblico */
+const RL=globalThis.RUOTA_RELAY||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],tx8=new TextEncoder;
+const chiavi=async c=>{const k=await crypto.subtle.importKey('raw',tx8.encode(PRE+c),'PBKDF2',false,['deriveBits']),b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:tx8.encode('party-wheel-ponte'),iterations:150000},k,512));
+ return{top:'pw/'+[...b.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',b.slice(32),'AES-GCM',false,['encrypt','decrypt'])}};
+const ponte=(url,c,mio,suo,got,up,down)=>{let ws,buf=new Uint8Array(0),K,ok=false,end=false,out=Promise.resolve(),inn=Promise.resolve(),ka;const parts={};
+ const giu=()=>{if(end)return;end=true;ok=false;clearInterval(ka);try{ws?.close()}catch{}down()};
+ const pack=(h,...a)=>{let len=a.reduce((s,x)=>s+x.length,0);const l=[];let v=len;do{let d=v%128;v=Math.floor(v/128);l.push(v?d|128:d)}while(v);const o=new Uint8Array(1+l.length+len);o[0]=h;o.set(l,1);let i=1+l.length;for(const x of a){o.set(x,i);i+=x.length}if(ws.readyState===1)ws.send(o)};
+ const st=s=>{const b=tx8.encode(s);return new Uint8Array([b.length>>8,b.length&255,...b])};
+ const arr=async d=>{try{const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},K.key,d.slice(12))));if(end)return;const k=o.h+o.q;let q=parts[k];if(!o.i)q=parts[k]=[];if(!q||q.length!==o.i)return void delete parts[k];q.push(o.s);if(q.length===o.t){delete parts[k];got(o.h,JSON.parse(q.join('')))}}catch{}};
+ chiavi(c).then(k=>{if(end)return;K=k;ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';
+  ws.onopen=()=>pack(0x10,new Uint8Array([0,4,77,81,84,84,4,2,0,40]),st('pw'+rnd(14)));ws.onclose=ws.onerror=giu;
+  ws.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(buf.length+a.length);b.set(buf);b.set(a,buf.length);buf=b;
+   for(;;){let i=1,m=1,l=0,x;do{if(i>=buf.length)return;x=buf[i++];l+=(x&127)*m;m*=128}while(x&128);if(buf.length<i+l)return;const h=buf[0]>>4,d=buf.slice(i,i+l);buf=buf.slice(i+l);
+    if(h===2){if(d[1])return giu();pack(0x82,new Uint8Array([0,1]),st(K.top+mio),new Uint8Array([0]));ka=setInterval(()=>pack(0xC0),20000)}
+    if(h===9){if(d[2]>2)return giu();ok=true;up()}
+    if(h===3){const z=d.slice(2+(d[0]<<8|d[1]));inn=inn.then(()=>arr(z))}}}}).catch(giu);
+ return{get ok(){return ok},send(h,m){const s=JSON.stringify(m),q=rnd(6),t=Math.ceil(s.length/40000);for(let i=0;i<t;i++)out=out.then(async()=>{if(!ok)return;const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K.key,tx8.encode(JSON.stringify({h,q,i,t,s:s.slice(i*40000,i*40000+40000)}))));pack(0x30,st(K.top+suo),iv,x)}).catch(()=>{})},
+  end(){end=true;ok=false;clearInterval(ka);out.then(()=>{try{ws?.close()}catch{}})}}};
+const filo=(b,h)=>{const f={};return{rl:true,open:true,metadata:{},h,on(k,g){f[k]=g},emit(k,x){f[k]?.(x)},send(m){if(this.open)b.send(h,m)},close(){if(!this.open)return;b.send(h,{k:'via'});this.open=false;f.close?.()}}};
+let ponti=[],pcode='',pgen=0;
+const viaPonti=()=>{pgen++;pcode='';const a=ponti;ponti=[];a.forEach(b=>b?.end())};
+const tvPonti=()=>{if(pcode===code)return;viaPonti();pcode=code;const g=pgen;RL.forEach((u,i)=>{const su=()=>{if(g!==pgen)return;const F={};let b;b=ponti[i]=ponte(u,code,'/a','/b',(h,m)=>{if(g!==pgen||!m)return;let c=F[h];
+   if(m.k==='salve'){if(c?.open){if(c===conn)c.send({k:'ciao',n,s:S});return}c=F[h]=filo(b,h);c.metadata={io:m.io};accept(c);c.emit('open');return}
+   if(c?.open)c.emit('data',m);else if(m.k!=='via')b.send(h,{k:'via'})},()=>{if(g===pgen){srv=true;why='';showLink()}},()=>{for(const c of Object.values(F)){c.open=false;c.emit('close')}if(g===pgen)setTimeout(su,2500)})};su()})};
+let giro=0;
+const telPonte=p=>{if(p!==peer||linkOK||role!=='tel')return;viaPonti();const g=pgen,h=rnd(10);let c,t;const b=ponte(RL[giro++%RL.length],code,'/b','/a',(x,m)=>{if(x!==h||g!==pgen||!m)return;
+   if(m.k==='via'){if(c?.open){c.open=false;c.emit('close')}return}
+   if(!c){if(linkOK)return viaPonti();clearInterval(t);c=filo(b,h);const q={destroy:()=>viaPonti()};peer=q;try{p.destroy()}catch{}conn=c;telFilo(q,c);if(m.k==='ciao')sess.set('ruota-via','1')}
+   c.emit('data',m)},()=>{const f=()=>{if(g!==pgen||c||linkOK)return clearInterval(t);b.send(h,{k:'salve',io})};f();t=setInterval(f,1500)},()=>{clearInterval(t);if(c?.open){c.open=false;c.emit('close')}});ponti=[b]};
+const shut=k=>{clearTimeout(again);const p=peer;peer=null;if(!(k&&conn?.rl)){conn=null;linkOK=false}srv=k?ponti.some(b=>b?.ok):false;if(!k)viaPonti();try{p?.destroy()}catch{}};
 const later=(f,ms)=>{clearTimeout(again);again=setTimeout(f,ms)};
 const hash=()=>/^#tv-([A-Z0-9]{6})$/.exec(location.hash)?.[1];
 const setRole=x=>{shut();role=x;why='';sess.set('ruota-ruolo',x);if(S&&LOCAL.includes(S.card?.t))S.card=null;
@@ -3002,26 +3031,29 @@ const setRole=x=>{shut();role=x;why='';sess.set('ruota-ruolo',x);if(S&&LOCAL.inc
 const resume=()=>{spinning=false;lastFx=S?.fx?.id||0;if(S?.spin)settle()};
 const sync=()=>{if(!role||role==='tv')return;const s=strip(),j=JSON.stringify(s);if(j===lastJ)return;lastJ=j;n++;store.set('ruota-partita',{n,s});tell()};
 const tell=()=>{if(role==='tel'&&linkOK&&conn?.open){conn.send({k:'stato',n,s:strip(),t:C.title});sendPics()}};
-const tvUp=()=>{shut();if(!code){code=rnd(6);sess.set('ruota-codice',code)}showLink();const p=peer=new Peer(PRE+code,PO);
- p.on('open',()=>{srv=true;tries=0;why='';showLink()});
- p.on('connection',c=>{c.on('open',()=>{const who=String(c.metadata?.io||'').slice(0,40);if(boss&&who!==boss){c.send({k:'no'});return setTimeout(()=>c.close(),500)}
+const accept=c=>{c.on('open',()=>{const who=String(c.metadata?.io||'').slice(0,40);if(boss&&who!==boss){c.send({k:'no'});return setTimeout(()=>c.close(),500)}
    boss=who;sess.set('ruota-boss',who);const old=conn;conn=c;if(old&&old!==c)old.close();linkOK=true;rx=Date.now();c.send({k:'ciao',n,s:S});showLink()});
-  c.on('data',d=>{if(c!==conn||!d)return;rx=Date.now();if(!linkOK){linkOK=true;showLink()}if(d.k==='ping')c.send({k:'pong'});if(d.k==='foto')gotPic(d);if(d.k==='voglio')givePic(d.id);if(d.k==='stato'){const t=str(d.t,32);if(t!==tvT){tvT=t;if(view==='wait')render()}if(+d.n>n){n=+d.n;follow(clean(d.s))}}});
-  c.on('close',()=>{if(c===conn){conn=null;linkOK=false;showLink()}})});
- p.on('disconnected',()=>{srv=false;showLink();setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},2500)});
- p.on('error',e=>{if(p!==peer)return;if(e.type==='unavailable-id'){if(++tries>5&&!S){tries=0;code='';boss='';sess.set('ruota-codice','');sess.set('ruota-boss','')}return later(tvUp,2500)}
-  if(e.type==='browser-incompatible'){why='Questo browser non permette il collegamento. Usate Chrome, Edge, Firefox o Safari aggiornati.';return showLink()}
-  srv=false;showLink();if(p.destroyed)later(tvUp,4000)})};
-const telUp=()=>{shut();showLink();if(!code||role!=='tel')return;const p=peer=new Peer(PO),retry=ms=>{if(p===peer)later(telUp,ms)};
- p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true,metadata:{io}});retry(12000);
-  c.on('open',()=>{if(p!==peer)return;conn=c;rx=Date.now()});
-  c.on('data',d=>{if(p!==peer||!d)return;rx=Date.now();
+  c.on('data',d=>{if(c!==conn||!d)return;rx=Date.now();if(!linkOK){linkOK=true;showLink()}if(d.k==='ping')c.send({k:'pong',n});if(d.k==='foto')gotPic(d);if(d.k==='voglio')givePic(d.id);if(d.k==='stato'){const t=str(d.t,32);if(t!==tvT){tvT=t;if(view==='wait')render()}if(+d.n>n){n=+d.n;follow(clean(d.s))}}});
+  c.on('close',()=>{if(c===conn){conn=null;linkOK=false;showLink()}})};
+const tvUp=()=>{shut(true);if(!code){code=rnd(6);sess.set('ruota-codice',code)}tvPonti();showLink();const p=peer=new Peer(PRE+code,PO);
+ p.on('open',()=>{srv=true;tries=0;why='';showLink()});
+ p.on('connection',accept);
+ p.on('disconnected',()=>{srv=ponti.some(b=>b?.ok);showLink();setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},2500)});
+ p.on('error',e=>{if(p!==peer)return;if(e.type==='unavailable-id'){if(++tries>5&&!S&&!linkOK){tries=0;code='';boss='';sess.set('ruota-codice','');sess.set('ruota-boss','')}return later(tvUp,2500)}
+  if(e.type==='browser-incompatible'){if(!ponti.some(b=>b?.ok))why='Questo browser non permette il collegamento. Usate Chrome, Edge, Firefox o Safari aggiornati.';return showLink()}
+  srv=ponti.some(b=>b?.ok);showLink();if(p.destroyed)later(tvUp,4000)})};
+const telFilo=(p,c)=>{const retry=ms=>{if(p===peer)later(telUp,ms)};
+  c.on('data',d=>{if(p!==peer||!d)return;rx=Date.now();if(d.k==='pong'&&+d.n<n&&!spinning)tell();
    if(d.k==='no'){why='Quella TV è già guidata da un altro telefono. Sulla TV scegliete "Usa un altro telefono".';code='';shut();return showLink()}
    if(d.k==='foto')gotPic(d);if(d.k==='voglio')givePic(d.id);
    if(d.k==='ciao'){sent=new Set();clearTimeout(again);linkOK=true;why='';store.set('ruota-tv',code);const s=clean(d.s);if(sess.get('ruota-mio')){sess.set('ruota-mio','');n=Math.max(n,+d.n||0)+1;lastJ=JSON.stringify(strip());store.set('ruota-partita',{n,s:strip()});if(S&&view==='setup')go('play')}else if(s&&+d.n>n&&!spinning){n=+d.n;S=s;hist=[];lastJ=JSON.stringify(strip());store.set('ruota-partita',{n,s});resume();if(view!=='prep')go('play')}tell();showLink()}});
-  c.on('close',()=>{if(p!==peer)return;linkOK=false;showLink();retry(1500)})});
- p.on('disconnected',()=>{if(p===peer&&!linkOK)retry(3000)});
- p.on('error',e=>{if(p!==peer)return;why=e.type==='peer-unavailable'?`Non trovo la TV con il codice ${code}. Controllate che la pagina sia aperta sulla TV: riprovo da solo.`:e.type==='browser-incompatible'?'Questo browser non permette il collegamento. Provate Chrome o Safari aggiornati.':linkOK?'':'Collegamento non riuscito. Controllate Internet e usate lo stesso Wi-Fi: riprovo da solo.';showLink();if(!linkOK)retry(3500)})};
+  c.on('close',()=>{if(p!==peer)return;linkOK=false;showLink();retry(1500)})};
+const telUp=()=>{shut();showLink();if(!code||role!=='tel')return;const p=peer=new Peer(PO),retry=ms=>{if(p===peer)later(telUp,ms)};retry(14000);setTimeout(telPonte,sess.get('ruota-via')?0:2500,p);
+ p.on('open',()=>{const c=p.connect(PRE+code,{reliable:true,metadata:{io}});retry(14000);
+  c.on('open',()=>{if(p!==peer)return;conn=c;rx=Date.now()});
+  telFilo(p,c)});
+ p.on('disconnected',()=>{if(p===peer&&!linkOK)retry(14000)});
+ p.on('error',e=>{if(p!==peer)return;why=e.type==='peer-unavailable'?`Non trovo la TV con il codice ${code}. Controllate che la pagina sia aperta sulla TV: riprovo da solo.`:e.type==='browser-incompatible'?'Questo browser non permette il collegamento. Provate Chrome o Safari aggiornati.':linkOK?'':'Collegamento non riuscito. Controllate Internet e usate lo stesso Wi-Fi: riprovo da solo.';showLink();if(!linkOK)retry(14000)})};
 setInterval(()=>{const old=Date.now()-rx;if(role==='tel'&&linkOK){if(old>9000){linkOK=false;telUp()}else if(conn?.open)conn.send({k:'ping'})}if(role==='tv'&&linkOK&&old>8000){linkOK=false;showLink()}},2500);
 const follow=s=>{if(going){queue=s;return}const start=!S;S=s;if(start)lastFx=s?.fx?.id||0;view=s?'play':'wait';
  if(s?.spin&&s.spin.id!==lastSpin){lastSpin=s.spin.id;going=spinning=true;queue=undefined;render();anim(+s.spin.from,+s.spin.to,()=>{going=false;if(!S)return;S.rot=s.spin.to%360;if(queue!==undefined){const q=queue;queue=undefined;follow(q)}})}else{spinning=!!s?.spin;render()}};
