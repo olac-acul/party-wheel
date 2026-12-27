@@ -80,7 +80,7 @@ svg{display:block;max-width:100%}
     <li><h3>Girate</h3>A ogni turno la squadra manda una persona diversa alla ruota.</li>
     <li><h3>Chiamate una lettera</h3>Le consonanti danno i punti dello spicchio per ogni volta che compaiono. Le vocali si scoprono, ma valgono zero.</li>
     <li><h3>Risolvete</h3>Chi dice la frase giusta incassa i suoi punti (almeno 500) e i premi in palio. Se si sbaglia, tocca ai prossimi.</li>
-    <li><h3>Gran finale</h3>Chi si festeggia chiama cinque lettere e, con l'aiuto di tutti, scopre la frase finale. Poi si annuncia il regalo.</li>
+    <li><h3>Gran finale</h3>Chi si festeggia chiama cinque lettere (otto se gioca da solo) e, con l'aiuto di tutti, scopre la frase finale. Poi si annuncia il regalo.</li>
   </ul><p style="margin-top:22px"><b>Con un solo protagonista:</b> gira sempre chi si festeggia. Ogni spicchio è una prova, una sfida con un invitato, un ricordo o una frase. Ogni volta che riesce supera una tappa; se sbaglia, tocca a una penitenza o va un punto agli invitati, come avete scelto. Superate tutte le tappe, arriva il gran finale.</p><p style="margin-top:26px">Nessun account. Frasi, premi e penitenze restano sul dispositivo di chi conduce. TV e telefono si trovano tramite il servizio gratuito PeerJS, poi si parlano tra loro.</p></div></div>
 </section>
 <section id="setup" hidden><div class="start">
@@ -2772,6 +2772,8 @@ const drawPen=()=>{if(!S.pens.length)S.pens=shuffle(S.allPens);return S.pens.pop
 const drawTrial=()=>{if(!S.trials.length)S.trials=shuffle(S.allTrials);return S.trials.pop()||'Il pubblico sceglie una prova'};
 const deve=()=>{S.deve=uno()&&!!S.allPens?.length;return S.sfida?'Punto agli invitati! Si gira ancora.':S.deve?'E ora la penitenza!':'Si gira ancora.'};
 const after=msg=>{S.card=null;S.lampo=null;if(S.task){S.task=null;S.qi++;S.used=[];S.open=false}S.phase='gira';S.msg=msg||'';if(S.done>=S.goal)S.card={t:'meta'};else if(S.deve){const p=drawPen();S.msg='';S.card={t:'pen',p};fx('pen')}S.deve=false};
+/* lettere da chiamare: frasi del protagonista e gran finale */
+const maxL=()=>uno()?8:5;
 const upass=()=>{S.done++;const l=S.goal-S.done,m=l>0?`Tappa superata! ${l===1?'Ne manca una':'Ne mancano '+l}.`:'';if(S.task){fx('fan',0,'*');S.open=true;S.card={t:'frase1',ok:true,m}}else{fx('fan',0,'passo');after(m)}};
 const ufail=()=>{fx('buzz');const m=deve();if(S.sfida)S.inv++;if(S.task){S.open=true;S.card={t:'frase1',ok:false,m}}else after(m)};
 const estrai=(k,all)=>{if(!S[k].length)S[k]=shuffle(S[all]);return S[k].pop()||''},duello=()=>({t:'sfida',p:estrai('duels','allDuels')||'Gli invitati inventano una sfida',v:estrai('guests','allGuests')});
@@ -2797,8 +2799,8 @@ const anim=(from,to,done)=>{const dur=calm?300:DUR;let t0,last=-1;const f=t=>{t0
 const settle=()=>{if(!S?.spin)return;const{k,to}=S.spin;S.spin=null;S.rot=to%360;spinning=false;land(k)};
 const spin=()=>{if(!canSpin())return;push();const k=Math.random()*12|0,from=S.rot,to=from+360*5+(((-(k*30+15+(Math.random()-.5)*22)-from)%360)+360)%360;S.spin={id:Date.now(),k,from,to};S.msg='';spinning=true;render();const me=S;if(role==='solo')anim(from,to);setTimeout(()=>{if(S===me){settle();render()}},(calm&&role==='solo'?300:DUR)+250)};
 const call=l=>{if(!canCall(l)||S.used.includes(l))return;push();const paga=!S.fin&&!uno()&&S.vocali&&isV(l)?COSTO:0;if(!S.fin&&(S.phase==='gira'||S.phase==='scelta')&&!paga)S.spins++;if(paga)T().round-=paga;S.used.push(l);const txt=phr().text,n=[...txt].filter(c=>norm(c)===l).length,left=[...txt].some(c=>isL(c)&&!S.used.includes(norm(c)));
- if(S.fin){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l}: ${n===1?'compare una volta':'compare '+n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=5||!left)S.phase='finT';return render()}
- if(uno()){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l} compare ${n===1?'una volta':n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=6||!left)S.phase='uG';return render()}
+ if(S.fin){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l}: ${n===1?'compare una volta':'compare '+n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=maxL()||!left)S.phase='finT';return render()}
+ if(uno()){n?fx('ding',n,l):fx('buzz');S.msg=n?`${l} compare ${n===1?'una volta':n+' volte'}.`:`Niente ${l}.`;if(S.used.length>=maxL()||!left)S.phase='uG';return render()}
  if(!n){lose(`Niente ${l}.`);return render()}
  fx('ding',n,l);const g=isV(l)?0:S.val*n;T().round+=g;S.msg=`${l} compare ${n===1?'una volta':n+' volte'}${g?`: +${fmt(g)} punti.`:paga?`: spesi ${paga} punti.`:'.'}`;S.phase='scelta';if(!left)solved();else if(!isV(l)&&consOut())S.msg+=' Consonanti finite!';render()};
 const start=()=>{const u=C.mode==='uno',all=C.phrases.filter(phraseOK),q=u?all:all.slice(0,C.nq);if(!u&&!q.length){$('warn').textContent='Serve almeno una frase: aggiungila in "Prepara frasi e premi".';$('warn').hidden=false;return}
@@ -2933,7 +2935,7 @@ const render=()=>{for(const v of['home','setup','wait','play','prep'])$(v).hidde
   drawBoard();
   if(pz){const t=pz.text;$('sol').innerHTML=`Soluzione, solo per voi<b>${[...t].map(c=>!isL(c)||S.open||S.used.includes(norm(c))?esc(c):`<i>${esc(c)}</i>`).join('')}</b>`}
   if(role!=='tv'&&S.turno){const k=!u&&!f&&!spinning&&!S.card&&['gira','lettera','scelta'].includes(S.phase)&&!S.open?[S.qi,S.cur,S.phase,S.used.length,S.spins].join():'';if(k!==S.tkey){S.tkey=k;S.tend=k?Date.now()+S.turno*1000:0}}
-  const nm=T().name,sp=canSpin(),k5=5-S.used.length,k6=6-S.used.length;
+  const nm=T().name,sp=canSpin(),k5=maxL()-S.used.length,k6=k5;
   const say=spinning?['La ruota gira…','']:{sigla:['Sigla in onda…',`Poi si comincia: ${nm}.`],uL:[`${nm}: ancora ${k6} ${k6===1?'lettera':'lettere'}, oppure la soluzione`,S.msg],uG:[`${nm}: che cosa c'è scritto?`,S.msg],gira:[u?`${nm}: si gira la ruota!`:consOut()?`${nm}: ${vocOra()?'una vocale, oppure risolvete':'risolvete o passate'}`:`${nm}, girate la ruota!`,S.msg||(consOut()?'Consonanti finite: la ruota si ferma.':'')],lettera:[`${S.val} punti a consonante: chiamate una lettera`,S.msg],scelta:[S.open?'Frase svelata!':vocOra()&&consOut()?`${nm}: una vocale, oppure risolvete`:vocOra()&&sp?`${nm}: girate, comprate una vocale (${COSTO}) o risolvete`:sp||S.card?`${nm}, girate ancora o risolvete?`:`${nm}, ultima occasione: risolvete o passate`,S.msg],finL:[`${who()}: ancora ${k5} ${k5===1?'lettera':'lettere'} da chiamare`,S.msg],finT:[S.end?(S.over?'Tempo scaduto!':'Che cosa c\'è scritto? Aiutate tutti!'):`Pronti? ${S.sec} secondi per indovinare`,S.msg],lampo:S.lampo?.chi!=null?[`${lati()[S.lampo.chi]}: che cosa c'è scritto?`,'Una sola risposta.']:['Chi la sa, la gridi!',S.lampo?.out.length?`Fuori gioco: ${S.lampo.out.map(i=>lati()[i]).join(', ')}.`:S.msg],svela:['E ora, l\'annuncio ufficiale del regalo','Si prega di mantenere un contegno.'],fine:[S.wish||'Auguri!',S.fine==='finta'?'Sorpresa certificata.':'Il regalo è svelato.']}[S.phase];
   if(aVoce()){say[0]=`${nm}: dite la frase ad alta voce!`;say[1]='Una sola risposta.'}
   $('say').innerHTML=`<p class="big">${esc(say[0])}</p>${say[1]?`<p>${esc(say[1])}</p>`:''}${S.tend?`<p class="tm big" data-e="${S.tend}" data-s="${S.turno}"></p>`:''}${S.phase==='finT'&&S.end?'<p id="time" class="big"></p>':''}${S.pot.length&&!f?`<p>In palio: ${esc(S.pot.join(', '))}</p>`:''}`;
